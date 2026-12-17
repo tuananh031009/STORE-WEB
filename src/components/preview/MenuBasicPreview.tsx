@@ -29,6 +29,7 @@ export function MenuBasicPreview({
   const data = template.menuBasicData;
   const [selectedCategory, setSelectedCategory] = useState<string>('Tất cả');
   const [slideIdx, setSlideIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const signatureSlides = data
     ? [
@@ -62,12 +63,12 @@ export function MenuBasicPreview({
     : [];
 
   useEffect(() => {
-    if (signatureSlides.length <= 1) return;
+    if (isPaused || signatureSlides.length <= 1) return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % signatureSlides.length);
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [signatureSlides.length]);
+  }, [isPaused, signatureSlides.length]);
 
   if (!data) return null;
 
@@ -115,24 +116,28 @@ export function MenuBasicPreview({
       </header>
 
       {/* Interactive Signature Drinks & Ambience Photo Carousel */}
-      <section className="relative bg-[#1B120C] text-[#FAF3E6]">
-        <div className={`relative w-full ${isMobileView ? 'h-[260px]' : 'h-[350px]'}`}>
+      <section
+        className="relative bg-[#1B120C] text-[#FAF3E6]"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div className={`relative w-full overflow-hidden ${isMobileView ? 'h-[260px]' : 'h-[350px]'}`}>
           {signatureSlides.map((slide, idx) => (
             <div
               key={slide.id}
               aria-hidden={idx !== slideIdx}
-              className={`absolute inset-0 transition-opacity duration-700 ${
+              className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${
                 idx === slideIdx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
               }`}
             >
               <SafeImage
                 src={slide.image}
                 alt={slide.title}
-                className="w-full h-full object-cover opacity-55"
+                className="absolute inset-0 w-full h-full object-cover opacity-60"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#1A110B]/95 via-[#1A110B]/70 to-[#1A110B]/25" />
 
-              <div className="relative max-w-4xl mx-auto h-full px-4 sm:px-6 flex flex-col justify-center pb-8">
+              <div className="relative z-10 max-w-4xl mx-auto h-full px-4 sm:px-6 flex flex-col justify-center pb-10">
                 <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#E6BE8A]">
                   {slide.kicker}
                 </span>

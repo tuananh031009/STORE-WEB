@@ -26,7 +26,7 @@ import {
   type TemplateTier,
 } from '../data/templates';
 import { SafeImage } from './SafeImage';
-import { TemplateWebMockup } from './TemplateWebMockup';
+import { HeroDemoShowcase } from './HeroDemoShowcase';
 import { Magnetic, StoreBrandLogoMark } from './MagneticLogoItem';
 
 interface HeroBannerCarouselProps {
@@ -307,7 +307,8 @@ export function HeroBannerCarousel({
           onTouchEnd={handleTouchEnd}
         >
           <div className="relative rounded-[16.5px] sm:rounded-[26px] overflow-hidden bg-white">
-            <div className="relative aspect-[16/9.5] sm:aspect-[21/9.4] w-full overflow-hidden bg-[#0F291E]">
+            {/* Full-Scale, Unobstructed Website Showcase Viewport (Zero Dark Fog Overlay) */}
+            <div className="relative h-[300px] sm:h-[460px] lg:h-[520px] w-full overflow-hidden bg-[#0F291E]">
               {HERO_TEMPLATES.map((tpl, idx) => {
                 const isCurrent = idx === activeIndex;
                 return (
@@ -317,7 +318,7 @@ export function HeroBannerCarousel({
                     className={`absolute inset-0 transition-all duration-700 ease-out ${
                       isCurrent
                         ? 'opacity-100 scale-100 pointer-events-auto z-10'
-                        : 'opacity-0 scale-[1.03] pointer-events-none z-0'
+                        : 'opacity-0 scale-[1.02] pointer-events-none z-0'
                     }`}
                   >
                     <button
@@ -326,93 +327,29 @@ export function HeroBannerCarousel({
                       aria-label={`Mở demo tương tác ${tpl.name}`}
                       className="w-full h-full block text-left cursor-pointer focus-visible:outline-none"
                     >
-                      <TemplateWebMockup template={tpl} />
+                      <HeroDemoShowcase template={tpl} />
                     </button>
 
-                    {/* Cursor-reactive warm champagne-gold frosted holiday sheen */}
+                    {/* Subtle Cursor-Reactive Sheen (Never Obscures Photography) */}
                     {isCurrent && bannerGlow.active && (
                       <div
                         aria-hidden="true"
                         className="hidden sm:block pointer-events-none absolute inset-0 transition-opacity duration-200"
                         style={{
-                          background: `radial-gradient(460px circle at ${bannerGlow.x}% ${bannerGlow.y}%, rgba(254,243,199,0.28), rgba(212,160,62,0.16) 38%, rgba(185,28,28,0.08) 62%, transparent 78%)`,
+                          background: `radial-gradient(420px circle at ${bannerGlow.x}% ${bannerGlow.y}%, rgba(254,243,199,0.14), rgba(212,160,62,0.06) 40%, transparent 72%)`,
                         }}
                       />
                     )}
-
-                    {/* Desktop/Tablet Contrast Scrim */}
-                    <div className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-slate-950/92 via-slate-950/42 to-transparent" />
-
-                    {/* Desktop/Tablet Overlay Info + Actions */}
-                    <div className="hidden sm:flex absolute inset-x-0 bottom-0 p-6 lg:p-8 items-end justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <Magnetic strength={11}>
-                          <button
-                            type="button"
-                            onClick={() => onOpenPreview(tpl)}
-                            aria-label={`Mở demo ${tpl.storeBrandName}`}
-                            className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-xl"
-                          >
-                            <StoreBrandLogoMark
-                              templateId={tpl.id}
-                              className="w-12 h-12 ring-2 ring-white/40"
-                            />
-                          </button>
-                        </Magnetic>
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-xs text-slate-200 font-medium tracking-[0.015em] truncate flex items-center gap-1.5">
-                            <span className="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono text-[11px] font-bold shrink-0">
-                              Mã {tpl.code}
-                            </span>
-                            <span>{tpl.categoryLabel} ·</span>
-                            <span className="font-mono text-white">{tpl.storeDomain}</span>
-                          </p>
-                          <h2 className="text-xl lg:text-2xl font-bold text-white leading-snug truncate">
-                            {tpl.name}
-                          </h2>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="hidden md:inline-block text-xs font-semibold text-[#FDE68A] mr-1">
-                          {tpl.tier === 'free'
-                            ? 'Miễn phí trải nghiệm 0đ'
-                            : 'Pro 149k/tháng · Mở bán 50k'}
-                        </span>
-                        <Magnetic strength={6}>
-                          <button
-                            type="button"
-                            onClick={() => onOpenPreview(tpl)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-md"
-                          >
-                            <Eye className="w-4 h-4" />
-                            <span>Chạy thử demo</span>
-                          </button>
-                        </Magnetic>
-                        <Magnetic strength={6}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onSelectTemplateForForm(tpl.formIndustryValue, tpl.code, tpl.tier)
-                            }
-                            className="btn-shine inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#991B1B] via-[#B91C1C] to-[#7F1D1D] hover:brightness-110 text-white text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-md border border-[#FDE68A]/25"
-                          >
-                            <span>Nhận mẫu {tpl.code}</span>
-                            <ArrowRight className="w-4 h-4 text-[#FDE68A]" />
-                          </button>
-                        </Magnetic>
-                      </div>
-                    </div>
                   </div>
                 );
               })}
 
-              {/* Floating Glass Prev / Next Arrows */}
+              {/* Floating High-Contrast Prev / Next Arrows */}
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Mẫu trước"
-                className="hidden sm:inline-flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/92 hover:bg-white backdrop-blur-md border border-[#E5DDD2] text-[#0F291E] shadow-lg items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                className="hidden sm:inline-flex absolute left-3 lg:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#0F291E] border border-[#DFD6C7] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.35)] items-center justify-center transition-all hover:scale-105 cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -420,77 +357,104 @@ export function HeroBannerCarousel({
                 type="button"
                 onClick={goNext}
                 aria-label="Mẫu tiếp theo"
-                className="hidden sm:inline-flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/92 hover:bg-white backdrop-blur-md border border-[#E5DDD2] text-[#0F291E] shadow-lg items-center justify-center transition-all hover:scale-105 cursor-pointer"
+                className="hidden sm:inline-flex absolute right-3 lg:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#0F291E] border border-[#DFD6C7] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.35)] items-center justify-center transition-all hover:scale-105 cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
 
               {/* Mobile Compact Counter */}
-              <div className="sm:hidden absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full bg-[#0F291E]/80 backdrop-blur-md text-[10px] font-mono text-[#FDE68A] tabular-nums">
+              <div className="sm:hidden absolute top-10 right-2.5 z-20 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono text-[#FDE68A] tabular-nums">
                 {activeIndex + 1}/{total}
               </div>
             </div>
 
-            {/* Mobile Ultra-Compact Action Bar Below Banner */}
-            <div className="sm:hidden p-3 bg-white border-t border-[#E5DDD2] space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <StoreBrandLogoMark templateId={activeTemplate.id} className="w-8 h-8" />
-                  <div className="min-w-0">
-                    <h2 className="text-xs font-bold text-[#141A17] truncate flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-[#FDF6E7] text-[#991B1B] font-mono text-[10px] font-bold shrink-0">
-                        {activeTemplate.code}
-                      </span>
-                      <span className="truncate">{activeTemplate.name}</span>
-                    </h2>
-                    <p className="text-[10px] text-[#5C6661] font-mono truncate">
-                      {activeTemplate.storeDomain}
-                    </p>
+            {/* Dedicated Studio Action Dock Bar Below Viewport (Desktop + Mobile, 100% Unobstructed) */}
+            <div className="bg-[#0F291E] text-white border-t border-[#D4A03E]/30 px-3.5 py-3 sm:px-6 sm:py-4 lg:px-7">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Magnetic strength={9}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenPreview(activeTemplate)}
+                        aria-label={`Mở demo ${activeTemplate.storeBrandName}`}
+                        className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE68A] rounded-xl shrink-0"
+                      >
+                        <StoreBrandLogoMark
+                          templateId={activeTemplate.id}
+                          className="w-9 h-9 sm:w-11 sm:h-11 ring-1 ring-[#FDE68A]/35"
+                        />
+                      </button>
+                    </Magnetic>
+                    <div className="min-w-0">
+                      <p className="text-[11px] sm:text-xs text-[#C7D7CE] font-medium truncate flex items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-[#FDE68A]/18 text-[#FDE68A] font-mono text-[10px] sm:text-[11px] font-bold shrink-0">
+                          Mã {activeTemplate.code}
+                        </span>
+                        <span className="truncate">
+                          {activeTemplate.categoryLabel} · {activeTemplate.storeDomain}
+                        </span>
+                      </p>
+                      <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-white leading-snug truncate mt-0.5">
+                        {activeTemplate.name}
+                      </h2>
+                    </div>
+                  </div>
+
+                  {/* Mobile Compact Prev/Next */}
+                  <div className="sm:hidden flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Mẫu trước"
+                      className="w-8 h-8 rounded-lg bg-white/10 active:bg-white/20 text-white inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Mẫu tiếp theo"
+                      className="w-8 h-8 rounded-lg bg-white/10 active:bg-white/20 text-white inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Mẫu trước"
-                    className="w-7 h-7 rounded-lg bg-[#F5EFE6] active:bg-[#E5DDD2] text-[#141A17] inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Mẫu tiếp theo"
-                    className="w-7 h-7 rounded-lg bg-[#F5EFE6] active:bg-[#E5DDD2] text-[#141A17] inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenPreview(activeTemplate)}
-                  className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-[#0F291E] active:scale-[0.98] text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-transform"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>Chạy thử demo</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSelectTemplateForForm(
-                      activeTemplate.formIndustryValue,
-                      activeTemplate.code,
-                      activeTemplate.tier,
-                    )
-                  }
-                  className="btn-shine min-h-[38px] inline-flex items-center justify-center gap-1 px-2.5 rounded-lg bg-[#991B1B] active:scale-[0.98] text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-transform"
-                >
-                  <span>Nhận mẫu {activeTemplate.code}</span>
-                  <ArrowRight className="w-3 h-3 text-[#FDE68A]" />
-                </button>
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 shrink-0">
+                  <span className="hidden lg:inline-block text-xs font-semibold text-[#FDE68A] mr-1 tabular-nums">
+                    {activeTemplate.tier === 'free'
+                      ? 'Miễn phí trải nghiệm 0đ'
+                      : 'Pro 149k/tháng · Mở bán 50k'}
+                  </span>
+                  <Magnetic strength={6}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenPreview(activeTemplate)}
+                      className="w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#FAF6EF] text-[#0F291E] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
+                    >
+                      <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span>Chạy thử demo</span>
+                    </button>
+                  </Magnetic>
+                  <Magnetic strength={6}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectTemplateForForm(
+                          activeTemplate.formIndustryValue,
+                          activeTemplate.code,
+                          activeTemplate.tier,
+                        )
+                      }
+                      className="btn-shine w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-[#991B1B] via-[#B91C1C] to-[#7F1D1D] hover:brightness-110 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-md border border-[#FDE68A]/30"
+                    >
+                      <span>Nhận mẫu {activeTemplate.code}</span>
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FDE68A]" />
+                    </button>
+                  </Magnetic>
+                </div>
               </div>
             </div>
           </div>
