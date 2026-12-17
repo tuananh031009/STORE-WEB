@@ -1,0 +1,6 @@
+{
+  "name": "WebDepShop",
+  "description": "Dịch vụ cho thuê website bán hàng trọn gói chuẩn Brand lớn dành cho chủ shop tại Việt Nam. Bàn giao 48h, tặng tên miền, tích hợp sẵn VietQR và Zalo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

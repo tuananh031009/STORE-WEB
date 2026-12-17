@@ -1,0 +1,392 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #141a17;
+    background-color: #fbf9f5;
+    color-scheme: light;
+    letter-spacing: 0.012em;
+    word-spacing: 0.025em;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.012em;
+    word-spacing: 0.015em;
+  }
+}
+
+.font-holiday-serif {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Winter Ivory Snow Canvas + Warm Champagne Gold & Pine Frost Ambient Washes */
+.gemini-light-canvas,
+.holiday-snow-canvas {
+  background-color: #fbf9f5;
+  background-image:
+    radial-gradient(rgba(15, 41, 30, 0.045) 1px, transparent 1px),
+    radial-gradient(at 8% 4%, rgba(185, 28, 28, 0.085) 0px, transparent 42%),
+    radial-gradient(at 92% 6%, rgba(202, 148, 56, 0.12) 0px, transparent 42%),
+    radial-gradient(at 50% 22%, rgba(20, 83, 45, 0.065) 0px, transparent 40%),
+    radial-gradient(at 88% 58%, rgba(185, 28, 28, 0.06) 0px, transparent 44%),
+    radial-gradient(at 12% 82%, rgba(217, 164, 65, 0.095) 0px, transparent 44%);
+  background-size: 30px 30px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Alternating Crisp Snow White & Warm Frosted Champagne Section Bands */
+.section-band-light {
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.88);
+  border-top: 1px solid rgba(15, 41, 30, 0.08);
+}
+
+.section-band-tinted {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 241, 233, 0.92) 0%,
+    rgba(251, 248, 243, 0.95) 50%,
+    rgba(245, 239, 230, 0.92) 100%
+  );
+  border-top: 1px solid rgba(15, 41, 30, 0.085);
+}
+
+.section-band-light::before,
+.section-band-tinted::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, 66%);
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(185, 28, 28, 0.55) 26%,
+    rgba(202, 148, 56, 0.82) 50%,
+    rgba(20, 83, 45, 0.55) 74%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Elevated Winter Atelier Surface Card */
+.surface-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(226, 217, 204, 0.92);
+  box-shadow: 0 12px 34px -22px rgba(15, 41, 30, 0.14);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(202, 148, 56, 0.72);
+  box-shadow: 0 24px 52px -24px rgba(153, 27, 27, 0.18);
+}
+
+/* Luxury Holiday Velvet Crimson + Brushed Gold + Deep Evergreen Gradient */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gemini-text-gradient,
+.holiday-text-gradient {
+  background: linear-gradient(
+    105deg,
+    #991b1b 0%,
+    #b91c1c 28%,
+    #b7791f 58%,
+    #14532d 84%,
+    #991b1b 100%
+  );
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 9s ease-in-out infinite;
+}
+
+.gemini-border-gradient,
+.holiday-border-gradient {
+  background: linear-gradient(120deg, #b91c1c, #d4a03e, #166534, #d4a03e, #b91c1c);
+  background-size: 240% 240%;
+  animation: gradientShift 8s ease-in-out infinite;
+}
+
+/* Subtle Fairy-Light Twinkle for Top Garland */
+@keyframes holidayTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.holiday-bulb-twinkle {
+  animation: holidayTwinkle 2.8s ease-in-out infinite;
+}
+
+/* Specular Champagne-Gold Light Sweep on Primary Conversion CTAs */
+@keyframes ctaShineSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  }
+  28%,
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+  }
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(254, 243, 199, 0.34) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  animation: ctaShineSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  animation-duration: 1.8s;
+}
+
+/* Smooth Ambient Floating Motion */
+@keyframes geminiPulseFloat {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -16px, 0) scale(1.06);
+  }
+}
+
+.animate-gemini-float {
+  animation: geminiPulseFloat 14s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 3.6s ease-in-out infinite;
+}
+
+/* Crisp Tab / Panel Switch Entrance */
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-panel-enter {
+  animation: panelEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Modal & Sheet Entrances */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-left {
+  animation: drawerSlideLeft 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Hero Stagger Entrance (Immediate on Mount, Zero Scroll Wait) */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-rise {
+  animation: heroRise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth Enterprise Scroll-Reveal Transitions (GPU Compositor Only) */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition:
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-base.reveal-left {
+  transform: translate3d(-24px, 0, 0) scale(0.99);
+}
+
+.reveal-base.reveal-right {
+  transform: translate3d(24px, 0, 0) scale(0.99);
+}
+
+.reveal-base.reveal-scale {
+  transform: translate3d(0, 14px, 0) scale(0.96);
+}
+
+.reveal-base.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Subtle Custom Scrollbars for Interactive Preview Viewports */
+.preview-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.preview-scroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 134, 114, 0.45);
+  border-radius: 9999px;
+}
+
+.preview-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 102, 84, 0.68);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-gemini-float,
+  .animate-gentle-bob,
+  .holiday-bulb-twinkle,
+  .gemini-text-gradient,
+  .holiday-text-gradient,
+  .gemini-border-gradient,
+  .holiday-border-gradient,
+  .btn-shine::after {
+    animation: none !important;
+  }
+  .reveal-base {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
