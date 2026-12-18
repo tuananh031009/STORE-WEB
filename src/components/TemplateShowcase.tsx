@@ -8,6 +8,9 @@ import {
   Sparkles,
   Gift,
   Crown,
+  Lock,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   STORE_TEMPLATES,
@@ -17,10 +20,14 @@ import {
   type TemplateCategoryGroup,
   type TemplateTier,
 } from '../data/templates';
+import { useAuth } from '../contexts/AuthContext';
 import { TemplateWebMockup } from './TemplateWebMockup';
 import { StoreBrandLogoMark } from './MagneticLogoItem';
 import { ScrollReveal } from './ScrollReveal';
 import { SectionHeader } from './SectionHeader';
+
+const FEATURED_CODES: StoreTemplate['code'][] = ['P7', 'P6', 'P4'];
+const INITIAL_VISIBLE_COUNT = 3;
 
 interface TemplateShowcaseProps {
   onOpenPreview: (template: StoreTemplate) => void;
@@ -35,14 +42,36 @@ export function TemplateShowcase({
   onOpenPreview,
   onSelectTemplateForForm,
 }: TemplateShowcaseProps) {
+  const { canAccessPro } = useAuth();
   const [activeTier, setActiveTier] = useState<'all' | TemplateTier>('all');
   const [activeGroup, setActiveGroup] = useState<'all' | TemplateCategoryGroup>('all');
+  const [showAll, setShowAll] = useState(false);
 
   const filteredTemplates = STORE_TEMPLATES.filter((t) => {
     const matchTier = activeTier === 'all' || t.tier === activeTier;
     const matchGroup = activeGroup === 'all' || t.categoryGroup === activeGroup;
     return matchTier && matchGroup;
+  }).sort((a, b) => {
+    const idxA = FEATURED_CODES.indexOf(a.code);
+    const idxB = FEATURED_CODES.indexOf(b.code);
+    const rankA = idxA === -1 ? FEATURED_CODES.length : idxA;
+    const rankB = idxB === -1 ? FEATURED_CODES.length : idxB;
+    return rankA - rankB;
   });
+
+  const hasMoreTemplates = filteredTemplates.length > INITIAL_VISIBLE_COUNT;
+  const visibleTemplates = showAll
+    ? filteredTemplates
+    : filteredTemplates.slice(0, INITIAL_VISIBLE_COUNT);
+  const remainingCount = Math.max(0, filteredTemplates.length - visibleTemplates.length);
+
+  const handleCollapse = () => {
+    setShowAll(false);
+    const section = document.getElementById('kho-mau');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section
@@ -53,16 +82,16 @@ export function TemplateShowcase({
         <ScrollReveal>
           <SectionHeader
             index="01"
-            label="Kho 14 mẫu đa ngành · Chạy thử 100%"
+            label="Kho 14 mẫu · Chạy thử 100%"
             title={
               <>
-                Kho 14 mẫu website chạy thật —{' '}
+                14 mẫu website thực tế —{' '}
                 <span className="holiday-text-gradient font-holiday-serif italic">
-                  Có sẵn bản Miễn phí 0đ &amp; Gói Pro 149k (Mở bán chỉ 50k)
+                  12 mẫu 0đ &amp; 2 mẫu hạng Pro+
                 </span>
               </>
             }
-            description="Mỗi mẫu được thiết kế đúng công năng thực tế của từng ngành: từ hồ sơ cá nhân, thầy cô, đặt lịch Spa đến bán hàng có giỏ & VietQR. Bấm chạy thử ngay trên điện thoại hoặc máy tính."
+            description="Xem miễn phí 12 mẫu đa ngành ngay lập tức; nâng hạng Pro / SVIP / SSVIP để mở khóa 2 mẫu Flagship P6 & P7."
           />
         </ScrollReveal>
 
@@ -84,7 +113,10 @@ export function TemplateShowcase({
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setActiveTier(tab.id)}
+                      onClick={() => {
+                        setActiveTier(tab.id);
+                        setShowAll(false);
+                      }}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                         isActive
                           ? tab.id === 'free'
@@ -105,8 +137,8 @@ export function TemplateShowcase({
 
               <span className="text-[11px] sm:text-xs font-semibold text-[#5C6661] shrink-0">
                 Đang hiển thị{' '}
-                <strong className="text-[#141A17]">{filteredTemplates.length}</strong> /{' '}
-                {STORE_TEMPLATES.length} mẫu
+                <strong className="text-[#141A17]">{visibleTemplates.length}</strong> /{' '}
+                {filteredTemplates.length} mẫu
               </span>
             </div>
 
@@ -121,7 +153,10 @@ export function TemplateShowcase({
                   <button
                     key={chip.id}
                     type="button"
-                    onClick={() => setActiveGroup(chip.id)}
+                    onClick={() => {
+                      setActiveGroup(chip.id);
+                      setShowAll(false);
+                    }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#FDF6E7] text-[#991B1B] border border-[#D4A03E]'
@@ -152,7 +187,7 @@ export function TemplateShowcase({
               <div className="flex flex-wrap gap-2 text-[11px] sm:text-xs text-[#F3EDE2] shrink-0">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
-                  <span>3 mẫu 0đ chạy ngay</span>
+                  <span>12 mẫu Miễn phí 0đ</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <Smartphone className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
@@ -160,7 +195,7 @@ export function TemplateShowcase({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span>10 mẫu Pro mở bán 50k</span>
+                  <span>P6 &amp; P7 độc quyền Pro / SVIP / SSVIP</span>
                 </span>
               </div>
             </div>
@@ -178,6 +213,7 @@ export function TemplateShowcase({
               onClick={() => {
                 setActiveTier('all');
                 setActiveGroup('all');
+                setShowAll(false);
               }}
               className="mt-3 px-4 py-2 rounded-xl bg-[#0F291E] text-white text-xs font-bold cursor-pointer"
             >
@@ -185,9 +221,11 @@ export function TemplateShowcase({
             </button>
           </div>
         ) : (
+          <>
           <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {filteredTemplates.map((template, idx) => {
+            {visibleTemplates.map((template, idx) => {
               const isFree = template.tier === 'free';
+              const isLockedPro = !isFree && !canAccessPro;
               return (
                 <ScrollReveal key={template.id} delay={(idx % 3) * 60} className="h-full">
                   <article
@@ -214,7 +252,9 @@ export function TemplateShowcase({
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${
                             isFree
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-[#991B1B] text-[#FDE68A] border-[#D4A03E]/50'
+                              : isLockedPro
+                                ? 'bg-[#991B1B] text-[#FDE68A] border-[#D4A03E]/50'
+                                : 'bg-[#0F291E] text-[#FDE68A] border-[#D4A03E]/60'
                           }`}
                         >
                           {isFree ? (
@@ -222,10 +262,15 @@ export function TemplateShowcase({
                               <Gift className="w-3 h-3" />
                               <span>Miễn phí 0đ</span>
                             </>
+                          ) : isLockedPro ? (
+                            <>
+                              <Lock className="w-3 h-3" />
+                              <span>Hạng Pro+</span>
+                            </>
                           ) : (
                             <>
                               <Crown className="w-3 h-3" />
-                              <span>Pro · Mở bán 50k</span>
+                              <span>Đã mở Pro+</span>
                             </>
                           )}
                         </span>
@@ -236,7 +281,11 @@ export function TemplateShowcase({
                         <button
                           type="button"
                           onClick={() => onOpenPreview(template)}
-                          aria-label={`Mở demo tương tác toàn giao diện mẫu ${template.name}`}
+                          aria-label={
+                            isLockedPro
+                              ? `Mẫu ${template.name} yêu cầu hạng Pro trở lên`
+                              : `Mở demo tương tác toàn giao diện mẫu ${template.name}`
+                          }
                           className="w-full h-full block cursor-pointer focus-visible:outline-none text-left"
                         >
                           <TemplateWebMockup template={template} compact />
@@ -304,11 +353,22 @@ export function TemplateShowcase({
                         className={`flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           isFree
                             ? 'bg-emerald-700 hover:bg-emerald-800'
-                            : 'bg-[#0F291E] hover:bg-[#163B2B]'
+                            : isLockedPro
+                              ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'
+                              : 'bg-[#0F291E] hover:bg-[#163B2B]'
                         }`}
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#FDE68A]" />
-                        <span>Chạy thử mẫu</span>
+                        {isLockedPro ? (
+                          <>
+                            <Lock className="w-3.5 h-3.5 text-[#FDE68A]" />
+                            <span>Mở khóa Pro+</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="w-3.5 h-3.5 text-[#FDE68A]" />
+                            <span>Chạy thử mẫu</span>
+                          </>
+                        )}
                       </button>
 
                       <button
@@ -331,6 +391,36 @@ export function TemplateShowcase({
               );
             })}
           </div>
+
+          {hasMoreTemplates && (
+            <div className="mt-7 sm:mt-10 flex flex-col items-center gap-2 text-center">
+              {!showAll ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="btn-shine inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-2xl bg-[#0F291E] hover:bg-[#163B2B] active:scale-[0.98] text-white text-sm sm:text-[15px] font-bold transition-all shadow-[0_14px_32px_-14px_rgba(15,41,30,0.5)] border border-[#D4A03E]/40 cursor-pointer"
+                  >
+                    <span>Xem thêm {remainingCount} mẫu website khác</span>
+                    <ChevronDown className="w-4 h-4 text-[#FDE68A]" />
+                  </button>
+                  <p className="text-xs text-[#5C6661]">
+                    Đang giới thiệu 3 mẫu nổi bật · Bấm để mở trọn bộ {filteredTemplates.length} mẫu chạy thử
+                  </p>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCollapse}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white hover:bg-[#FDF6E7] border border-[#D8CEBF] hover:border-[#CA9438] text-[#141A17] text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                >
+                  <span>Thu gọn lại 3 mẫu nổi bật</span>
+                  <ChevronUp className="w-4 h-4 text-[#991B1B]" />
+                </button>
+              )}
+            </div>
+          )}
+          </>
         )}
       </div>
     </section>

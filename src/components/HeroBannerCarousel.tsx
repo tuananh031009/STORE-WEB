@@ -20,6 +20,7 @@ import {
   Phone,
   Copy,
   ExternalLink,
+  Lock,
 } from 'lucide-react';
 import {
   formatVND,
@@ -28,6 +29,7 @@ import {
   type StoreTemplate,
   type TemplateTier,
 } from '../data/templates';
+import { useAuth } from '../contexts/AuthContext';
 import { SafeImage } from './SafeImage';
 import { HeroDemoShowcase } from './HeroDemoShowcase';
 import { Magnetic, StoreBrandLogoMark } from './MagneticLogoItem';
@@ -48,10 +50,10 @@ interface HeroBannerCarouselProps {
 }
 
 const KEY_METRICS = [
-  { value: '0đ bắt đầu', label: '3 mẫu miễn phí trải nghiệm thực tế ngay' },
-  { value: '50.000đ', label: 'Ưu đãi tháng đầu gói Pro (10 suất)' },
-  { value: '14 mẫu', label: 'Đa ngành: Brand Showcase, Flagship, Sản phẩm, App, Spa' },
-  { value: '0343 758 848', label: 'Zalo hỗ trợ thuê web & tạo web riêng 1:1' },
+  { value: '0đ', label: '12 mẫu miễn phí trải nghiệm' },
+  { value: 'Pro · SVIP', label: 'Mở khóa P6 & P7 Flagship' },
+  { value: '14 mẫu', label: 'Đa ngành · Chạy thử thật' },
+  { value: '0343 758 848', label: 'Zalo tư vấn thuê & làm web' },
 ];
 
 const SLIDE_GLOW_RINGS: Record<StoreTemplate['id'], string> = {
@@ -116,6 +118,7 @@ export function HeroBannerCarousel({
   snowEnabled,
   onToggleSnow,
 }: HeroBannerCarouselProps) {
+  const { canAccessPro } = useAuth();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [sampleFilter, setSampleFilter] = useState<SampleFilter>('all');
@@ -262,19 +265,18 @@ export function HeroBannerCarousel({
           </button>
         </div>
 
-        {/* Hero Header — Staggered Immediate Entrance */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-10 mb-5 sm:mb-12">
-          <div className="max-w-2xl space-y-3 sm:space-y-4 animate-hero-rise">
-            <h1 className="text-[1.4rem] sm:text-[clamp(2.05rem,3.4vw,3rem)] font-bold tracking-[-0.015em] leading-[1.24] text-[#141A17] text-balance">
-              Cho thuê web &amp; tạo website riêng cho cửa hàng, doanh nghiệp —{' '}
+        {/* Hero Header — Tighter, Scannable Editorial Copy */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-10 mb-5 sm:mb-10">
+          <div className="max-w-2xl space-y-3 sm:space-y-3.5 animate-hero-rise">
+            <h1 className="text-[1.4rem] sm:text-[clamp(2.05rem,3.35vw,2.9rem)] font-bold tracking-[-0.015em] leading-[1.22] text-[#141A17] text-balance">
+              Cho thuê web &amp; tạo web riêng cho cửa hàng, doanh nghiệp —{' '}
               <span className="font-holiday-serif italic holiday-text-gradient block sm:inline mt-0.5 sm:mt-0 font-bold">
-                Dùng thử 0đ, gói Pro từ 149k/tháng.
+                Từ 0đ, gói Pro 149k/tháng.
               </span>
             </h1>
 
-            <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.75] max-w-xl">
-              Web Store chuyên <strong className="text-[#141A17] font-semibold">cho thuê website trọn gói</strong> và{' '}
-              <strong className="text-[#141A17] font-semibold">thiết kế tạo web riêng theo thương hiệu</strong> cho cửa hàng, shop online hoặc doanh nghiệp của bạn. Trải nghiệm ngay 3 mẫu miễn phí 0đ và trọn bộ 14 mẫu đa ngành có sẵn giỏ hàng, trưng bày thương hiệu, đặt lịch &amp; VietQR tự động.
+            <p className="text-xs sm:text-[15px] text-[#4A5550] leading-[1.65] max-w-lg">
+              Trọn bộ <strong className="text-[#141A17] font-semibold">14 mẫu đa ngành</strong> sẵn giỏ hàng, trưng bày thương hiệu, đặt lịch &amp; VietQR — bàn giao nhanh trong 48h.
             </p>
 
             {/* Prominent Direct Zalo Contact Strip */}
@@ -293,7 +295,7 @@ export function HeroBannerCarousel({
                 </span>
                 <div className="min-w-0">
                   <p className="text-[11px] sm:text-xs font-semibold text-[#4A5550] leading-tight">
-                    Liên hệ Zalo trực tiếp (Tư vấn thuê &amp; tạo web riêng):
+                    Zalo tư vấn thuê &amp; làm web riêng:
                   </p>
                   <a
                     href={CONTACT_CHANNELS.zaloUrl}
@@ -350,9 +352,17 @@ export function HeroBannerCarousel({
             className="flex flex-col sm:items-end gap-2.5 sm:gap-3.5 shrink-0 animate-hero-rise"
             style={{ animationDelay: '100ms' }}
           >
-            {/* Interactive Cartoon Christmas Tree Pet — Strictly PC / Laptop Only */}
-            <div className="hidden lg:flex w-full justify-center">
+            {/* Interactive Cartoon Christmas Tree Pet + "Bảng giá" Directly Under Tree's Feet (PC / Laptop Only) */}
+            <div className="hidden lg:flex w-full flex-col items-center">
               <ChristmasTreePet />
+              <a
+                href="#bang-gia"
+                className="-mt-1.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 hover:bg-[#FDF6E7] border border-[#D4A03E]/65 text-[#0F291E] hover:text-[#991B1B] text-xs font-bold tracking-wide shadow-[0_8px_18px_-8px_rgba(15,41,30,0.28)] transition-all hover:-translate-y-0.5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#991B1B]" />
+                <span>Bảng giá</span>
+                <span className="text-[#991B1B] font-mono text-[11px]">0đ – 149k ↓</span>
+              </a>
             </div>
 
             <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3">
@@ -374,18 +384,14 @@ export function HeroBannerCarousel({
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-5 gap-y-1 text-[11px] sm:text-xs text-[#4A5550]">
-              <span className="inline-flex items-center gap-1">
-                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#14532D] shrink-0" strokeWidth={2.5} />
-                <span>Trải nghiệm 0đ</span>
-              </span>
+            <div className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-4 gap-y-1 text-[11px] sm:text-xs text-[#4A5550]">
               <span className="inline-flex items-center gap-1">
                 <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#14532D] shrink-0" strokeWidth={2.5} />
                 <span>Không cần thẻ</span>
               </span>
               <span className="inline-flex items-center gap-1">
                 <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#14532D] shrink-0" strokeWidth={2.5} />
-                <span>Hoàn tiền 100% nếu không ưng</span>
+                <span>Hoàn tiền 100% trong 7 ngày</span>
               </span>
             </div>
           </div>
@@ -519,7 +525,9 @@ export function HeroBannerCarousel({
                   <span className="hidden lg:inline-block text-xs font-semibold text-[#FDE68A] mr-1 tabular-nums">
                     {activeTemplate.tier === 'free'
                       ? 'Miễn phí trải nghiệm 0đ'
-                      : 'Pro 149k/tháng · Mở bán 50k'}
+                      : canAccessPro
+                        ? 'Đã mở khóa Hạng Pro+'
+                        : 'Độc quyền Hạng Pro / SVIP / SSVIP'}
                   </span>
                   <Magnetic strength={6}>
                     <button
@@ -527,8 +535,17 @@ export function HeroBannerCarousel({
                       onClick={() => onOpenPreview(activeTemplate)}
                       className="w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#FAF6EF] text-[#0F291E] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
                     >
-                      <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Chạy thử demo</span>
+                      {activeTemplate.tier === 'pro' && !canAccessPro ? (
+                        <>
+                          <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#991B1B]" />
+                          <span>Mở khóa Pro+</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          <span>Chạy thử demo</span>
+                        </>
+                      )}
                     </button>
                   </Magnetic>
                   <Magnetic strength={6}>

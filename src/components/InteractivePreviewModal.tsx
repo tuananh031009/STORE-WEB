@@ -139,7 +139,7 @@ export function InteractivePreviewModal({
   const [skinFilter, setSkinFilter] = useState<SkinFilter>('all');
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
 
-  const { user } = useAuth();
+  const { user, canAccessPro } = useAuth();
   const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
   const [activeGalleryImg, setActiveGalleryImg] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
@@ -737,6 +737,7 @@ export function InteractivePreviewModal({
           </span>
           {STORE_TEMPLATES.map((tpl) => {
             const active = tpl.id === template.id;
+            const isLocked = tpl.tier === 'pro' && !canAccessPro;
             return (
               <button
                 key={tpl.id}
@@ -745,6 +746,8 @@ export function InteractivePreviewModal({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                   active
                     ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
+                    : isLocked
+                    ? 'bg-amber-50/70 text-amber-900 border-amber-200 hover:border-amber-400'
                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
                 }`}
               >
@@ -760,6 +763,7 @@ export function InteractivePreviewModal({
                   {tpl.code}
                 </span>
                 <span>{tpl.name}</span>
+                {isLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
               </button>
             );
           })}

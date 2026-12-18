@@ -9,7 +9,7 @@ import { InteractivePreviewModal } from './components/InteractivePreviewModal';
 import { AuthModal } from './components/AuthModal';
 import { ShopDashboardModal } from './components/ShopDashboardModal';
 import { ComparisonTable } from './components/ComparisonTable';
-import { PricingSection } from './components/PricingSection';
+import { PricingSection, type BillingCycle } from './components/PricingSection';
 import { ProcessSteps } from './components/ProcessSteps';
 import { Guarantees } from './components/Guarantees';
 import { FAQ } from './components/FAQ';
@@ -17,16 +17,34 @@ import { ContactForm } from './components/ContactForm';
 import { Footer } from './components/Footer';
 import { FloatingZaloButton } from './components/FloatingZaloButton';
 import { ProfilePageView } from './components/ProfilePageView';
+import { AdminDashboardView } from './components/AdminDashboardView';
+import { ProAccessGateModal } from './components/ProAccessGateModal';
+import { PaymentUpgradeModal, type PaidTier } from './components/PaymentUpgradeModal';
 import { STORE_TEMPLATES, type StoreTemplate, type TemplateTier } from './data/templates';
+import { useAuth } from './contexts/AuthContext';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<'home' | 'profile'>('home');
+  const { user, accountTier, canAccessPro } = useAuth();
+  const [activePage, setActivePage] = useState<'home' | 'profile' | 'admin'>('home');
   const [previewTemplate, setPreviewTemplate] = useState<StoreTemplate | null>(null);
   const [previewInitialProductId, setPreviewInitialProductId] = useState<string | null>(null);
+  const [lockedTemplateGate, setLockedTemplateGate] = useState<StoreTemplate | null>(null);
+  const [paymentModal, setPaymentModal] = useState<{
+    open: boolean;
+    tier: PaidTier;
+    cycle: BillingCycle;
+    method: 'zalo' | 'bank';
+    templateCode?: string;
+  }>({
+    open: false,
+    tier: 'pro',
+    cycle: '6m',
+    method: 'bank',
+  });
   const [preselectedIndustry, setPreselectedIndustry] = useState<string>('Quần áo sỉ');
   const [preselectedTemplateCode, setPreselectedTemplateCode] = useState<string>('A1');
   const [preselectedNeed, setPreselectedNeed] = useState<string>(
-    'Gói Tiêu Chuẩn (Pro · 149k/tháng)',
+    'Gói Pro (Tiêu Chuẩn · 149k/tháng)',
   );
   const [preselectedNote, setPreselectedNote] = useState<string>('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -52,6 +70,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenAdmin = useCallback(() => {
+    setActivePage('admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const scrollToDemoForm = useCallback(() => {
     if (activePage !== 'home') {
       handleGoHome('dang-ky-demo');
@@ -74,27 +97,45 @@ export default function App() {
     }
   }, [activePage, handleGoHome]);
 
+  const handleOpenPaymentUpgrade = useCallback(
+    (
+      tier: PaidTier = 'pro',
+      cycle: BillingCycle = '6m',
+      method: 'zalo' | 'bank' = 'bank',
+      templateCode?: string,
+    ) => {
+      setPaymentModal({
+        open: true,
+        tier,
+        cycle,
+        method,
+        templateCode,
+      });
+    },
+    [],
+  );
+
   const handleSelectTemplateForForm = useCallback(
     (industry: string, templateCode?: string, tier?: TemplateTier) => {
       setPreselectedIndustry(industry);
       if (templateCode) {
         setPreselectedTemplateCode(templateCode);
       }
-      const isFreeTier =
-        tier === 'free' || (templateCode ? templateCode.startsWith('F') : false);
+      const isProExclusive =
+        tier === 'pro' || templateCode === 'P6' || templateCode === 'P7';
 
-      if (isFreeTier) {
-        setPreselectedNeed('Gói Khởi Đầu (Trải Nghiệm 0đ)');
+      if (!isProExclusive) {
+        setPreselectedNeed('Gói Khởi Đầu (Free · 0đ)');
         setPreselectedNote(
           templateCode
             ? `Quan tâm mẫu Miễn phí 0đ mã ${templateCode} (${industry}) — Nhận web trải nghiệm miễn phí`
             : 'Quan tâm bản trải nghiệm Miễn phí 0đ',
         );
       } else {
-        setPreselectedNeed('Gói Tiêu Chuẩn (Pro · 149k/tháng)');
+        setPreselectedNeed('Gói Pro (Tiêu Chuẩn · 149k/tháng)');
         setPreselectedNote(
           templateCode
-            ? `Quan tâm mẫu Pro mã ${templateCode} (${industry}) — Đăng ký suất mở bán 50.000đ tháng đầu`
+            ? `Quan tâm mẫu Flagship Hạng Pro+ mã ${templateCode} (${industry}) — Nâng hạng Pro để mở khóa`
             : '',
         );
       }
@@ -121,10 +162,16 @@ export default function App() {
 
   const handleOpenStorePreview = useCallback(
     (tpl: StoreTemplate, productId: string | null = null) => {
+      if (tpl.tier === 'pro' && !canAccessPro) {
+        setPreviewTemplate(null);
+        setPreviewInitialProductId(null);
+        setLockedTemplateGate(tpl);
+        return;
+      }
       setPreviewInitialProductId(productId);
       setPreviewTemplate(tpl);
     },
-    [],
+    [canAccessPro],
   );
 
   const handleProductsChanged = useCallback(() => {
@@ -140,7 +187,9 @@ export default function App() {
           activePage={activePage}
           onGoHome={handleGoHome}
           onOpenProfile={handleOpenProfile}
+          onOpenAdmin={handleOpenAdmin}
           onNavigateDemo={scrollToDemoForm}
+          onNavigatePricing={scrollToPricing}
           onOpenAuth={handleOpenAuth}
           onOpenFirstDemo={() =>
             handleOpenStorePreview(
@@ -151,9 +200,14 @@ export default function App() {
           onOpenShopDashboard={() => setShopDashboardOpen(true)}
         />
 
-        {/* Main Content: Homepage OR Dedicated Personal Profile Page */}
+        {/* Main Content: Homepage, Dedicated Personal Profile Page, OR Admin Dashboard */}
         <main className="flex-1">
-          {activePage === 'profile' ? (
+          {activePage === 'admin' ? (
+            <AdminDashboardView
+              onBackHome={() => handleGoHome()}
+              onOpenAuth={handleOpenAuth}
+            />
+          ) : activePage === 'profile' ? (
             <ProfilePageView
               onBackHome={() => handleGoHome()}
               onOpenAuth={handleOpenAuth}
@@ -165,6 +219,10 @@ export default function App() {
                 )
               }
               onNavigateDemoForm={() => handleGoHome('dang-ky-demo')}
+              onOpenPaymentUpgrade={(targetTier) =>
+                handleOpenPaymentUpgrade(targetTier ?? 'pro', '6m', 'bank')
+              }
+              onOpenAdmin={handleOpenAdmin}
             />
           ) : (
             <>
@@ -187,20 +245,25 @@ export default function App() {
               <SocialProofRoi
                 onSelectTrial={() =>
                   handleSelectPackage(
-                    'Gói Tiêu Chuẩn (Pro · 149k/tháng)',
-                    'Đăng ký ưu đãi mở bán 10 suất đầu gói Tiêu Chuẩn (Pro) chỉ 50.000đ tháng đầu',
+                    'Gói Pro (Tiêu Chuẩn · 149k/tháng)',
+                    'Đăng ký ưu đãi mở bán 10 suất đầu gói Pro chỉ 50.000đ tháng đầu',
                   )
                 }
                 onScrollToPricing={scrollToPricing}
               />
 
-              <ComparisonTable />
-
-              <PricingSection onSelectPackage={handleSelectPackage} />
+              <PricingSection
+                onSelectPackage={handleSelectPackage}
+                onOpenPaymentUpgrade={(tier, cycle, method) =>
+                  handleOpenPaymentUpgrade(tier, cycle, method ?? 'bank')
+                }
+              />
 
               <ProcessSteps />
 
               <Guarantees />
+
+              <ComparisonTable />
 
               <FAQ />
 
@@ -233,10 +296,31 @@ export default function App() {
           setPreviewInitialProductId(null);
         }}
         onUseTemplate={handleSelectTemplateForForm}
-        onSwitchTemplate={(tpl) => {
-          setPreviewInitialProductId(null);
-          setPreviewTemplate(tpl);
+        onSwitchTemplate={(tpl) => handleOpenStorePreview(tpl, null)}
+      />
+
+      <ProAccessGateModal
+        template={lockedTemplateGate}
+        isLoggedIn={Boolean(user)}
+        currentTier={accountTier}
+        onClose={() => setLockedTemplateGate(null)}
+        onOpenAuth={(mode) => {
+          setLockedTemplateGate(null);
+          handleOpenAuth(mode);
         }}
+        onOpenPaymentUpgrade={(targetTier, templateCode) => {
+          setLockedTemplateGate(null);
+          handleOpenPaymentUpgrade(targetTier, '6m', 'bank', templateCode);
+        }}
+      />
+
+      <PaymentUpgradeModal
+        isOpen={paymentModal.open}
+        initialTier={paymentModal.tier}
+        initialCycle={paymentModal.cycle}
+        initialMethod={paymentModal.method}
+        initialTemplateCode={paymentModal.templateCode}
+        onClose={() => setPaymentModal((prev) => ({ ...prev, open: false }))}
       />
 
       <AuthModal

@@ -13,38 +13,38 @@ interface ComparisonRow {
 
 const COMPARISON_ROWS: ComparisonRow[] = [
   {
-    criterion: 'Tổng chi phí bắt đầu (gồm giao diện đẹp & cài đặt)',
+    criterion: 'Chi phí bắt đầu',
     shortCriterion: 'Chi phí bắt đầu',
-    webStore: 'Từ 0đ dùng thử / Gói Pro 149k/tháng (Mở bán 50k)',
+    webStore: 'Từ 0đ · Pro 149k/tháng (Mở bán 50k)',
     bigPlatform: '8 – 10 triệu/năm',
-    cheapFreelance: '1,5 – 3 triệu (dễ phát sinh)',
+    cheapFreelance: '1,5 – 3 triệu + phát sinh',
   },
   {
-    criterion: 'Thẩm mỹ giao diện trên điện thoại',
+    criterion: 'Giao diện điện thoại',
     shortCriterion: 'Giao diện điện thoại',
-    webStore: 'Chuẩn Brand, gọn đẹp',
+    webStore: 'Chuẩn Brand, mượt dưới 1s',
     bigPlatform: 'Mẫu phổ thông hay trùng',
-    cheapFreelance: 'Cũ kỹ, dễ vỡ bố cục',
+    cheapFreelance: 'Dễ vỡ khung mobile',
   },
   {
-    criterion: 'Công sức thiết lập ban đầu',
+    criterion: 'Thiết lập ban đầu',
     shortCriterion: 'Thiết lập ban đầu',
-    webStore: 'Hỗ trợ dựng giao diện & hướng dẫn vận hành (Trọn gói A–Z từ gói Chuyên Ngành)',
-    bigPlatform: 'Tự cài đặt & tự thiết kế',
-    cheapFreelance: 'Thường bàn giao web trống',
+    webStore: 'Làm trọn gói A–Z trong 48h',
+    bigPlatform: 'Tự cài & tự thiết kế',
+    cheapFreelance: 'Bàn giao web trống',
   },
   {
-    criterion: 'Tính năng theo ngách (Sỉ, IMEI, VietQR)',
+    criterion: 'Tính năng bán hàng',
     shortCriterion: 'Tính năng bán hàng',
-    webStore: 'Tích hợp sẵn đúng ngành',
-    bigPlatform: 'Phải mua thêm nhiều app',
-    cheapFreelance: 'Thu phí lập trình rất cao',
+    webStore: 'Sẵn Sỉ, IMEI, Đặt lịch, VietQR',
+    bigPlatform: 'Phải mua thêm app rời',
+    cheapFreelance: 'Thu phí code thêm cao',
   },
   {
-    criterion: 'Bảo hành & Hỗ trợ kỹ thuật',
+    criterion: 'Hỗ trợ kỹ thuật',
     shortCriterion: 'Hỗ trợ kỹ thuật',
-    webStore: 'Trực tiếp 1:1 qua Zalo (phản hồi nhanh trong ngày)',
-    bigPlatform: 'Gửi ticket chờ phản hồi',
+    webStore: 'Trực tiếp 1:1 qua Zalo',
+    bigPlatform: 'Gửi ticket chờ duyệt',
     cheapFreelance: 'Khó liên hệ sau bàn giao',
   },
 ];
@@ -55,14 +55,14 @@ export function ComparisonTable() {
   );
 
   return (
-    <section id="so-sanh" className="section-band-tinted scroll-mt-14 py-11 sm:py-24 lg:py-32">
+    <section id="so-sanh" className="section-band-tinted scroll-mt-14 py-12 sm:py-20">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <ScrollReveal>
           <SectionHeader
-            index="04"
-            label="So sánh minh bạch"
+            index="06"
+            label="So sánh nhanh"
             title="Đừng trả tiền cho thứ bạn không dùng"
-            description="Đối chiếu rõ chi phí thực tế trước khi xem bảng giá — vì sao chủ shop chọn Web Store thay vì trả 8–10 triệu/năm hoặc thuê web giá rẻ dễ vỡ khung."
+            description="Đối chiếu nhanh chi phí & thời gian giữa Web Store và các giải pháp khác."
           />
         </ScrollReveal>
 

@@ -48,25 +48,25 @@ export const TEMPLATE_CODE_OPTIONS = [
   { value: 'F1', label: 'Mã F1 (Miễn phí 0đ) — Giới Thiệu Bản Thân & Portfolio' },
   { value: 'F2', label: 'Mã F2 (Miễn phí 0đ) — Trang Thầy Cô / Gia Sư Cơ Bản' },
   { value: 'F3', label: 'Mã F3 (Miễn phí 0đ) — Menu Quán Cafe / Shop Mini' },
-  { value: 'A1', label: 'Mã A1 (Pro 149k · Mở bán 50k) — Kho Sỉ Thời Trang' },
-  { value: 'A2', label: 'Mã A2 (Pro 149k · Mở bán 50k) — Cửa Hàng Điện Tử & Mobile' },
-  { value: 'B1', label: 'Mã B1 (Pro 149k · Mở bán 50k) — Local Brand / Thời Trang Thiết Kế' },
-  { value: 'B2', label: 'Mã B2 (Pro 149k · Mở bán 50k) — Mỹ Phẩm & Chăm Sóc Da' },
-  { value: 'P1', label: 'Mã P1 (Pro 149k · Mở bán 50k) — Thầy Cô & Khóa Học VietQR' },
-  { value: 'P2', label: 'Mã P2 (Pro 149k · Mở bán 50k) — Đặt Lịch Dịch Vụ (Spa / Nail)' },
-  { value: 'P3', label: 'Mã P3 (Pro 149k · Mở bán 50k) — Đồ Ăn / Thực Phẩm Sạch F&B' },
-  { value: 'P4', label: 'Mã P4 (Pro 149k · Mở bán 50k) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
-  { value: 'P5', label: 'Mã P5 (Pro 149k · Mở bán 50k) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
-  { value: 'P6', label: 'Mã P6 (Pro 149k · Mở bán 50k) — Flagship E-Commerce Thương Hiệu Lớn (KOVA WEAR)' },
-  { value: 'P7', label: 'Mã P7 (Pro 149k · Mở bán 50k) — Brand Showcase & Lookbook Cao Cấp (VERA LIVING)' },
+  { value: 'A1', label: 'Mã A1 (Miễn phí 0đ) — Kho Sỉ Thời Trang' },
+  { value: 'A2', label: 'Mã A2 (Miễn phí 0đ) — Cửa Hàng Điện Tử & Mobile' },
+  { value: 'B1', label: 'Mã B1 (Miễn phí 0đ) — Local Brand / Thời Trang Thiết Kế' },
+  { value: 'B2', label: 'Mã B2 (Miễn phí 0đ) — Mỹ Phẩm & Chăm Sóc Da' },
+  { value: 'P1', label: 'Mã P1 (Miễn phí 0đ) — Thầy Cô & Khóa Học VietQR' },
+  { value: 'P2', label: 'Mã P2 (Miễn phí 0đ) — Đặt Lịch Dịch Vụ (Spa / Nail)' },
+  { value: 'P3', label: 'Mã P3 (Miễn phí 0đ) — Đồ Ăn / Thực Phẩm Sạch F&B' },
+  { value: 'P4', label: 'Mã P4 (Miễn phí 0đ) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
+  { value: 'P5', label: 'Mã P5 (Miễn phí 0đ) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
+  { value: 'P6', label: 'Mã P6 (Hạng Pro / SVIP / SSVIP) — Flagship E-Commerce (KOVA WEAR)' },
+  { value: 'P7', label: 'Mã P7 (Hạng Pro / SVIP / SSVIP) — Brand Showcase Cao Cấp (VERA LIVING)' },
   { value: 'Tư vấn thêm', label: 'Chưa chọn — Cần tư vấn mã phù hợp' },
 ] as const;
 
 export const NEED_OPTIONS = [
-  'Gói Khởi Đầu (Trải Nghiệm 0đ)',
-  'Gói Tiêu Chuẩn (Pro · 149k/tháng)',
-  'Gói Chuyên Ngành (Tăng Trưởng · 249k/tháng)',
-  'Gói Doanh Nghiệp (Thương Hiệu Riêng · Từ 6 tháng)',
+  'Gói Khởi Đầu (Free · 0đ)',
+  'Gói Pro (Tiêu Chuẩn · 149k/tháng)',
+  'Gói SVIP (Chuyên Ngành · 249k/tháng)',
+  'Gói SSVIP (Doanh Nghiệp · Từ 6 tháng)',
   'Sửa web cũ',
 ] as const;
 
@@ -209,6 +209,23 @@ export function ContactForm({
         savedToSupabase = false;
       }
 
+      // Mirror locally so Admin page sees newly created requests instantly
+      try {
+        const { saveLocalRequest } = await import('../lib/tierSystem');
+        saveLocalRequest({
+          id: `local-${ticketCode}`,
+          shop_name: cleanShopName,
+          phone_zalo: cleanPhone,
+          industry,
+          service_type: need,
+          note: dbNote,
+          status: 'new',
+          created_at: new Date().toISOString(),
+        });
+      } catch {
+        // Ignore
+      }
+
       const lead: DemoLeadInput = {
         ticketCode,
         shopName: cleanShopName,
@@ -296,9 +313,9 @@ export function ContactForm({
                   </h2>
 
                   <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.78] max-w-md">
-                    Chọn mã mẫu web (F1–F3 Miễn phí 0đ hoặc A1–P3 Pro) và điền thông tin bên dưới.
-                    Hệ thống tự động đóng gói thành phiếu yêu cầu định dạng chuẩn, lưu trữ ngay lập
-                    tức và sẵn sàng gửi thẳng tới Gmail xử lý.
+                    Chọn mã mẫu web (12 mẫu Miễn phí 0đ hoặc 2 mẫu Flagship Pro+ P6 &amp; P7) và
+                    điền thông tin bên dưới. Hệ thống tự động lưu phiếu về trang Admin và sẵn sàng
+                    gửi qua Zalo / Gmail để xử lý ngay.
                   </p>
 
                   <div className="pt-1 sm:pt-2 flex flex-wrap sm:flex-col gap-x-4 gap-y-2 sm:space-y-3 text-xs sm:text-sm text-[#2E3833] leading-relaxed">

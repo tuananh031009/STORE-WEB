@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ExternalLink } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
-import { SectionHeader } from './SectionHeader';
+import { CONTACT_CHANNELS } from './FloatingZaloButton';
 
 interface FaqItem {
   question: string;
@@ -10,83 +10,98 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'Gói Khởi Đầu 0đ và Gói Tiêu Chuẩn (Pro) 149K khác nhau như thế nào?',
+    question: 'Hạng Free và các hạng Pro / SVIP / SSVIP khác nhau gì?',
     answer:
-      'Gói Khởi Đầu (0đ) giúp bạn trải nghiệm thực tế bộ sưu tập mẫu Miễn phí trên đường dẫn phụ tenshop.webdepshop.vn kèm hướng dẫn tự vận hành và chốt tư vấn qua Zalo. Gói Tiêu Chuẩn Pro từ 149K/tháng (ưu đãi 10 suất đầu 50.000đ tháng đầu; tiết kiệm hơn khi chọn 6 tháng hoặc 1 năm tặng tên miền .com) mở khóa toàn bộ kho mẫu chuyên ngành, tích hợp Database lưu trữ sản phẩm & đơn hàng, giỏ hàng không cần đăng nhập và VietQR tự động.',
+      'Hạng Free (0đ) xem và chạy thử miễn phí 12 mẫu website đa ngành. Từ hạng Pro (149k/tháng · mở bán 50k tháng đầu), SVIP (249k/tháng) và SSVIP (Doanh Nghiệp) mở khóa thêm 2 mẫu thương hiệu cao cấp P6 (KOVA WEAR) & P7 (VERA LIVING), kết nối tên miền riêng và thanh toán linh hoạt qua Zalo hoặc chuyển khoản trực tiếp trên web.',
   },
   {
-    question: 'Tôi không rành công nghệ, chỉ dùng điện thoại có tự quản lý web được không?',
+    question: 'Chỉ dùng điện thoại có tự quản lý web được không?',
     answer:
-      'Hoàn toàn được. Bạn chỉ cần chọn ảnh sản phẩm từ thư viện điện thoại và nhập giá — hệ thống tự động nén ảnh WebP siêu nhẹ để lên kệ trong 30 giây, đổi giá và bật tắt tồn kho chỉ với 1 chạm mà không cần mở máy tính.',
+      'Hoàn toàn được. Chọn ảnh từ điện thoại hệ thống tự nén WebP nhẹ trong 30 giây, đổi giá và bật tắt hàng chỉ 1 chạm.',
   },
   {
-    question: 'Tôi có được kiểm tra web gắn tên shop mình trước khi chốt không?',
+    question: 'Có được xem bản chạy thử gắn tên shop trước khi chốt không?',
     answer:
-      'Có. Bạn gửi logo cùng vài ảnh sản phẩm thật để đội ngũ dựng bản chạy thử hoàn chỉnh cho riêng shop bạn. Bạn tự kiểm tra trực tiếp trên điện thoại, thấy đúng gu thẩm mỹ và ưng ý rồi mới chốt.',
+      'Có. Gửi logo và vài ảnh hàng thật để nhận bản demo chạy thử trên điện thoại, ưng ý rồi mới thanh toán.',
   },
   {
-    question: 'Nếu sau này không dùng nữa thì tên miền và dữ liệu sản phẩm ra sao?',
+    question: 'Sau này ngừng dùng thì tên miền và dữ liệu ra sao?',
     answer:
-      'Tên miền đăng ký đứng tên chính chủ shop nên bạn toàn quyền giữ và chuyển đi bất cứ đâu. Toàn bộ sản phẩm, mô tả và hình ảnh đều xuất ra file Excel bất cứ lúc nào — tuyệt đối không khóa tài sản.',
+      'Tên miền đăng ký chính chủ shop và toàn bộ sản phẩm/đơn hàng xuất file Excel bất cứ lúc nào — không khóa dữ liệu.',
   },
   {
-    question: 'Web cũ của tôi đang bị lỗi, có hỗ trợ sửa lẻ không?',
+    question: 'Web cũ bị lỗi có nhận sửa lẻ không?',
     answer:
-      'Có. Dịch vụ Cứu Hộ & Sửa Web Cũ chỉ từ 300.000đ/đầu việc, giúp sửa lỗi vỡ giao diện điện thoại, tăng tốc tải trang và gắn VietQR/Zalo. Kỹ thuật kiểm tra và báo giá miễn phí trước khi làm.',
+      'Có. Cứu hộ & sửa web cũ từ 300.000đ (sửa vỡ mobile, tăng tốc, gắn VietQR/Zalo), kiểm tra báo giá miễn phí.',
   },
 ];
 
 export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const toggleIndex = (idx: number) => {
-    setOpenIndex((prev) => (prev === idx ? null : idx));
-  };
-
   return (
-    <section id="faq" className="section-band-tinted scroll-mt-14 py-11 sm:py-24 lg:py-32">
-      <div className="max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <SectionHeader
-            index="07"
-            label="Giải đáp nhanh"
-            title="Câu hỏi thường gặp"
-            description="Những băn khoăn phổ biến nhất về gói dùng thử 0đ, gói Pro 149k, quản lý trên điện thoại và quyền sở hữu web."
-            align="center"
-          />
-        </ScrollReveal>
+    <section id="faq" className="section-band-light scroll-mt-14 py-12 sm:py-20">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        {/* Distinct 2-Column Editorial FAQ Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Sticky Header + Direct Zalo Help */}
+          <ScrollReveal className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#991B1B] font-semibold">
+              07 · Giải đáp nhanh
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#141A17] tracking-tight leading-snug">
+              Câu hỏi{' '}
+              <span className="font-holiday-serif italic holiday-text-gradient">
+                thường gặp
+              </span>
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4A5550] leading-relaxed">
+              Cần hỏi nhanh về mẫu web hoặc giá gói riêng cho doanh nghiệp?
+            </p>
+            <a
+              href={CONTACT_CHANNELS.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0068FF] hover:bg-[#0052CC] text-white text-xs font-bold transition-colors shadow-xs"
+            >
+              <span>Nhắn Zalo {CONTACT_CHANNELS.phoneDisplay}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </ScrollReveal>
 
-        <ScrollReveal delay={70}>
-          <div className="mt-5 sm:mt-14 divide-y divide-[#EAE2D7] rounded-2xl bg-white/95 border border-[#E5DDD2] backdrop-blur-md overflow-hidden shadow-[0_14px_38px_-22px_rgba(15,41,30,0.12)]">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openIndex === idx;
-              return (
-                <div key={item.question}>
-                  <button
-                    type="button"
-                    onClick={() => toggleIndex(idx)}
-                    aria-expanded={isOpen}
-                    className="w-full px-4 sm:px-8 py-3.5 sm:py-6 text-left flex items-center justify-between gap-3 sm:gap-5 hover:bg-[#FBF9F5] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#991B1B]"
-                  >
-                    <span className="text-xs sm:text-base font-semibold text-[#141A17] leading-[1.55] sm:leading-[1.6]">
-                      {item.question}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 sm:w-5 sm:h-5 text-[#8A837A] shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#991B1B]' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 sm:px-8 pb-4 sm:pb-6 text-xs sm:text-[15px] text-[#4A5550] leading-[1.7] sm:leading-[1.8]">
-                      {item.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </ScrollReveal>
+          {/* Right Crisp Accordion */}
+          <ScrollReveal delay={60} className="lg:col-span-8">
+            <div className="divide-y divide-[#EAE2D7] rounded-2xl bg-white border border-[#E5DDD2] overflow-hidden shadow-2xs">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <div key={item.question}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-[#FBF9F5] transition-colors cursor-pointer"
+                    >
+                      <span className="text-xs sm:text-[15px] font-bold text-[#141A17] leading-snug">
+                        {item.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#8A837A] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[#991B1B]' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 sm:px-6 pb-4 sm:pb-5 text-xs sm:text-sm text-[#4A5550] leading-relaxed animate-panel-enter">
+                        {item.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );

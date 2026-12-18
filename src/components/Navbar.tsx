@@ -17,14 +17,19 @@ import {
   Sparkles,
   Eye,
   Package,
+  Shield,
+  Crown,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { TIER_META } from '../lib/tierSystem';
 
 interface NavbarProps {
-  activePage: 'home' | 'profile';
+  activePage: 'home' | 'profile' | 'admin';
   onGoHome: (sectionId?: string) => void;
   onOpenProfile: () => void;
+  onOpenAdmin: () => void;
   onNavigateDemo: () => void;
+  onNavigatePricing: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
   onOpenFirstDemo: () => void;
   onOpenShopDashboard: () => void;
@@ -116,12 +121,15 @@ export function Navbar({
   activePage,
   onGoHome,
   onOpenProfile,
+  onOpenAdmin,
   onNavigateDemo,
+  onNavigatePricing,
   onOpenAuth,
   onOpenFirstDemo,
   onOpenShopDashboard,
 }: NavbarProps) {
-  const { user, displayName, avatarUrl, provider, signOut } = useAuth();
+  const { user, displayName, avatarUrl, provider, accountTier, isAdmin, signOut } = useAuth();
+  const tierInfo = TIER_META[accountTier];
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [avatarImgError, setAvatarImgError] = useState(false);
@@ -202,7 +210,7 @@ export function Navbar({
     setUserMenuOpen(false);
     try {
       await signOut();
-      if (activePage === 'profile') {
+      if (activePage === 'profile' || activePage === 'admin') {
         onGoHome();
       }
     } finally {
@@ -324,6 +332,27 @@ export function Navbar({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {user ? (
             <>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirectoryOpen(false);
+                    setUserMenuOpen(false);
+                    onOpenAdmin();
+                  }}
+                  title="Trang Quản Trị Admin — Duyệt hạng & Yêu cầu"
+                  aria-label="Trang Quản Trị Admin"
+                  className={`inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-10 sm:px-3 rounded-xl border text-xs font-bold transition-colors whitespace-nowrap cursor-pointer active:scale-95 shrink-0 ${
+                    activePage === 'admin'
+                      ? 'bg-[#991B1B] border-[#991B1B] text-white shadow-xs'
+                      : 'bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FCA5A5] text-[#991B1B]'
+                  }`}
+                >
+                  <Shield className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">Admin</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -404,10 +433,17 @@ export function Navbar({
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-[#141A17] truncate">{displayName}</p>
                         <p className="text-[11px] text-[#5C6661] truncate">{user.email}</p>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          {provider === 'google' ? 'Đã đăng nhập Google' : 'Đang đăng nhập'}
-                        </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${tierInfo.badgeClass}`}
+                          >
+                            <Crown className="w-2.5 h-2.5" />
+                            <span>Hạng {tierInfo.shortLabel}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {provider === 'google' ? 'Google' : 'Email'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -422,6 +458,20 @@ export function Navbar({
                       <UserCircle2 className="w-4 h-4 text-[#FDE68A]" />
                       <span>Trang cá nhân &amp; Hồ sơ của tôi</span>
                     </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenAdmin();
+                        }}
+                        className="mt-1 w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-[#991B1B] hover:bg-[#7F1D1D] cursor-pointer flex items-center gap-2 transition-colors"
+                      >
+                        <Shield className="w-4 h-4 text-[#FDE68A]" />
+                        <span>Trang Quản Trị Admin</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -487,7 +537,11 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onNavigateDemo}
+            onClick={() => {
+              setDirectoryOpen(false);
+              setUserMenuOpen(false);
+              onNavigatePricing();
+            }}
             className="btn-shine inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] active:scale-[0.97] text-white text-xs sm:text-sm font-semibold tracking-[0.01em] transition-all whitespace-nowrap shrink-0 shadow-[0_8px_22px_-8px_rgba(15,41,30,0.48)] border border-[#D4A03E]/30 cursor-pointer"
           >
             <span>Dùng thử 0đ</span>
@@ -539,6 +593,19 @@ export function Navbar({
                   </button>
                   {user ? (
                     <>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDirectoryOpen(false);
+                            onOpenAdmin();
+                          }}
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                        >
+                          <Shield className="w-4 h-4 text-[#FDE68A]" />
+                          <span>Trang Quản Trị Admin</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {

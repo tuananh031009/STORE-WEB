@@ -517,6 +517,43 @@
   animation: petBubbleIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Clean Christmas LED Garland Gentle Glow (User Profile Page) */
+@keyframes profileLedBulb {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes profileLedHalo {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.44;
+    transform: scale(1.16);
+  }
+}
+
+.profile-led-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: profileLedBulb 3.6s ease-in-out infinite;
+}
+
+.profile-led-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: profileLedHalo 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -535,7 +572,9 @@
   .pet-arm-left-wave,
   .pet-arm-right-wave,
   .pet-star-glow,
-  .pet-particle {
+  .pet-particle,
+  .profile-led-bulb,
+  .profile-led-halo {
     animation: none !important;
   }
   .reveal-base {
@@ -550,4 +589,5 @@
     transition-duration: 0.01ms !important;
   }
 }
+
 

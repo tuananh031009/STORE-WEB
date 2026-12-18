@@ -3,7 +3,7 @@ import { MapPin, Phone, Mail, MessageCircle, Snowflake } from 'lucide-react';
 import { CONTACT_CHANNELS } from './FloatingZaloButton';
 
 interface FooterProps {
-  activePage?: 'home' | 'profile';
+  activePage?: 'home' | 'profile' | 'admin';
   onGoHome?: (sectionId?: string) => void;
   snowEnabled?: boolean;
   onToggleSnow?: () => void;

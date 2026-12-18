@@ -28,11 +28,15 @@ export type ProductCategoryDb =
 
 export interface ProfileRow {
   id: string;
+  email?: string | null;
   full_name: string | null;
   phone: string | null;
   shop_name: string | null;
   role: string | null;
+  tier?: string | null;
+  avatar_url?: string | null;
   created_at: string;
+  updated_at?: string | null;
 }
 
 export interface ProductRow {
@@ -349,6 +353,44 @@ export async function uploadProductImageToSupabase(
   }
 
   return data.publicUrl;
+}
+
+/**
+ * Uploads a user avatar to Supabase Storage `product-images` bucket (`avatars/` folder),
+ * with automatic fallback to a compact compressed Data URL if Storage upload is blocked by RLS.
+ */
+export async function uploadAvatarWithFallback(
+  file: File,
+  userId: string,
+  compressToDataUrl: (file: File) => Promise<string>,
+): Promise<{ url: string; storageMode: 'supabase' | 'embedded' }> {
+  try {
+    const compressedBlob = await compressImageToWebP(file, 480, 0.84);
+    const ext = compressedBlob.type === 'image/webp' ? 'webp' : 'jpg';
+    const rand = Math.random().toString(36).slice(2, 8);
+    const safeUserFolder = userId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const filePath = `avatars/${safeUserFolder}/${Date.now()}-${rand}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('product-images')
+      .upload(filePath, compressedBlob, {
+        contentType: compressedBlob.type,
+        cacheControl: '3600',
+        upsert: true,
+      });
+
+    if (!uploadError) {
+      const { data } = supabase.storage.from('product-images').getPublicUrl(filePath);
+      if (data?.publicUrl) {
+        return { url: data.publicUrl, storageMode: 'supabase' };
+      }
+    }
+  } catch {
+    // Fall through to compact embedded Data URL so avatar saving never fails
+  }
+
+  const embeddedUrl = await compressToDataUrl(file);
+  return { url: embeddedUrl, storageMode: 'embedded' };
 }
 
 /**

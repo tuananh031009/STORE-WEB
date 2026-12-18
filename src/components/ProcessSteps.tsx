@@ -1,112 +1,60 @@
-import { MousePointerClick, Settings2, Smartphone, ShieldCheck } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
-import { SectionHeader } from './SectionHeader';
 
 const STEPS = [
-  {
-    number: '01',
-    icon: MousePointerClick,
-    title: 'Chọn mẫu & Gửi logo',
-    description: 'Gửi logo cùng 5 ảnh sản phẩm thật để nhận bản demo chạy thử đúng gu miễn phí.',
-  },
-  {
-    number: '02',
-    icon: Settings2,
-    title: 'Cài đặt trọn gói A–Z',
-    description: 'Đăng ký tên miền riêng, cấu hình server tốc độ cao và nhập sẵn sản phẩm mẫu.',
-  },
-  {
-    number: '03',
-    icon: Smartphone,
-    title: 'Bàn giao trong 48h',
-    description: 'Nhận tài khoản quản trị ngay trên điện thoại — đăng ảnh tự nén siêu nhẹ, đổi giá 1 chạm.',
-  },
-  {
-    number: '04',
-    icon: ShieldCheck,
-    title: 'Bảo hành qua Zalo',
-    description: 'Sao lưu dữ liệu mỗi ngày và hỗ trợ kỹ thuật trực tiếp suốt thời gian sử dụng.',
-  },
+  { number: '01', title: 'Chọn mẫu & gửi ảnh', desc: 'Nhận bản demo gắn tên shop miễn phí.' },
+  { number: '02', title: 'Cài đặt trọn gói', desc: 'Gắn tên miền, SSL, VietQR & Zalo.' },
+  { number: '03', title: 'Bàn giao trong 48h', desc: 'Tự đăng ảnh & đổi giá trên điện thoại.' },
+  { number: '04', title: 'Bảo hành qua Zalo', desc: 'Sao lưu mỗi ngày, hỗ trợ trực tiếp 1:1.' },
 ];
 
 export function ProcessSteps() {
   return (
     <section
       id="quy-trinh"
-      className="section-band-tinted scroll-mt-14 py-11 sm:py-24 lg:py-32"
+      className="section-band-tinted scroll-mt-14 py-12 sm:py-20"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <SectionHeader
-            index="06"
-            label="Quy trình triển khai"
-            title="Chìa khóa trao tay trong 48 giờ"
-            description="Quy trình 4 bước gọn nhẹ — chủ shop chỉ cần chọn mẫu và gửi hình sản phẩm, toàn bộ khâu kỹ thuật để Web Store lo."
-          />
-        </ScrollReveal>
-
-        {/* Compact Single-Card Timeline on Mobile */}
-        <ScrollReveal delay={60}>
-          <div className="mt-5 md:hidden rounded-2xl bg-white/95 border border-[#E5DDD2] divide-y divide-[#F0E9DF] overflow-hidden shadow-xs">
-            {STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
-                <div key={step.number} className="px-3.5 py-3 flex items-start gap-3">
-                  <span className="w-8 h-8 rounded-lg bg-[#0F291E] text-[#FDE68A] inline-flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-3.5 h-3.5" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#141A17] leading-snug">{step.title}</h3>
-                      <span className="text-[10px] font-mono font-semibold text-[#991B1B] tabular-nums shrink-0">
-                        B{step.number}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-[#4A5550] leading-[1.55]">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-12">
+            <div>
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#991B1B] font-semibold">
+                05 · Quy trình 48 giờ
+              </p>
+              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#141A17] tracking-tight">
+                4 bước nhận web{' '}
+                <span className="font-holiday-serif italic holiday-text-gradient">
+                  chìa khóa trao tay
+                </span>
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5C6660] max-w-xs">
+              Bạn chỉ cần gửi logo và vài ảnh hàng thật — mọi khâu kỹ thuật để Web Store lo.
+            </p>
           </div>
         </ScrollReveal>
 
-        {/* Desktop 4 Steps Grid with Brushed Gold & Crimson Connector Line */}
-        <div className="mt-12 sm:mt-14 hidden md:block relative">
+        {/* Open Minimalist Editorial Numbered Timeline (Zero Boxy White Cards) */}
+        <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute top-12 left-[8%] right-[8%] h-[2px] bg-gradient-to-r from-[#991B1B]/45 via-[#D4A03E]/65 to-[#14532D]/45"
+            className="hidden lg:block absolute top-6 left-0 right-0 h-px bg-gradient-to-r from-[#991B1B]/35 via-[#D4A03E]/60 to-[#14532D]/35"
           />
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
-            {STEPS.map((step, idx) => {
-              const Icon = step.icon;
-              return (
-                <ScrollReveal key={step.number} delay={idx * 80}>
-                  <div className="surface-card relative h-full rounded-2xl p-7 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="w-11 h-11 rounded-xl bg-[#0F291E] text-[#FDE68A] border border-[#D4A03E]/35 inline-flex items-center justify-center shrink-0 shadow-[0_10px_24px_-8px_rgba(15,41,30,0.4)]">
-                          <Icon className="w-5 h-5" strokeWidth={1.9} />
-                        </span>
-                        <span className="text-xs font-mono font-semibold tracking-[0.06em] text-[#991B1B] tabular-nums">
-                          BƯỚC {step.number}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-6 text-lg font-bold text-[#141A17] leading-snug">
-                        {step.title}
-                      </h3>
-                      <p className="mt-3 text-sm text-[#4A5550] leading-[1.75]">
-                        {step.description}
-                      </p>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
+          {STEPS.map((step, idx) => (
+            <ScrollReveal key={step.number} delay={idx * 65}>
+              <div className="relative pt-1 sm:pt-2 space-y-2.5">
+                <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#FBF9F5] border border-[#D4A03E]/60 font-holiday-serif italic text-lg sm:text-2xl font-bold text-[#991B1B] tabular-nums relative z-10">
+                  {step.number}
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-[#141A17] leading-snug pt-1">
+                  {step.title}
+                </h3>
+                <p className="text-xs sm:text-[13.5px] text-[#4A5550] leading-relaxed">
+                  {step.desc}
+                </p>
+              </div>
+            </ScrollReveal>
+          ))}
         </div>
       </div>
     </section>

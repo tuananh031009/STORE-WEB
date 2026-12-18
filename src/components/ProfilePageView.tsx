@@ -5,15 +5,18 @@ import {
   Calendar,
   Camera,
   CheckCircle2,
+  Crown,
   Eye,
   FileText,
   KeyRound,
+  Lightbulb,
   Loader2,
   LogOut,
   Mail,
   Package,
   Phone,
   Save,
+  Shield,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -23,11 +26,17 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import {
   supabase,
-  uploadProductImageToSupabase,
+  uploadAvatarWithFallback,
   type DemoRequestRow,
   type OrderRow,
 } from '../lib/supabase';
+import {
+  compressAvatarToDataUrl,
+  TIER_META,
+  type AccountTier,
+} from '../lib/tierSystem';
 import { formatVND } from '../data/templates';
+import { ChristmasLedGarland } from './ChristmasLedGarland';
 
 interface ProfilePageViewProps {
   onBackHome: () => void;
@@ -35,6 +44,8 @@ interface ProfilePageViewProps {
   onOpenShopDashboard: () => void;
   onOpenFirstDemo: () => void;
   onNavigateDemoForm: () => void;
+  onOpenPaymentUpgrade: (targetTier?: 'pro' | 'svip' | 'ssvip') => void;
+  onOpenAdmin: () => void;
 }
 
 type ProfileTab = 'overview' | 'activity' | 'security';
@@ -58,6 +69,8 @@ export function ProfilePageView({
   onOpenShopDashboard,
   onOpenFirstDemo,
   onNavigateDemoForm,
+  onOpenPaymentUpgrade,
+  onOpenAdmin,
 }: ProfilePageViewProps) {
   const {
     user,
@@ -66,6 +79,9 @@ export function ProfilePageView({
     shopName,
     avatarUrl,
     provider,
+    accountTier,
+    isAdmin,
+    canAccessPro,
     updateProfile,
     resetPassword,
     signOut,
@@ -73,6 +89,7 @@ export function ProfilePageView({
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [ledEnabled, setLedEnabled] = useState(true);
 
   // Editable Profile fields
   const meta = (user?.user_metadata ?? {}) as {
@@ -184,18 +201,25 @@ export function ProfilePageView({
     setUploadingAvatar(true);
     setSaveMessage(null);
     try {
-      const publicUrl = await uploadProductImageToSupabase(file, user.id);
+      const { url: savedUrl } = await uploadAvatarWithFallback(
+        file,
+        user.id,
+        (rawFile) => compressAvatarToDataUrl(rawFile, 240, 0.8),
+      );
       const res = await updateProfile({
         fullName: fullNameInput || displayName,
         shopName: shopNameInput || shopName,
         phone: phoneInput,
-        avatarUrl: publicUrl,
+        avatarUrl: savedUrl,
       });
       if (res.error) {
         setSaveMessage({ type: 'err', text: res.error });
       } else {
         setAvatarFailed(false);
-        setSaveMessage({ type: 'ok', text: 'Đã cập nhật ảnh đại diện thành công!' });
+        setSaveMessage({
+          type: 'ok',
+          text: 'Đã lưu ảnh đại diện mới vĩnh viễn cho tài khoản của bạn!',
+        });
       }
     } catch (err) {
       setSaveMessage({
@@ -283,6 +307,7 @@ export function ProfilePageView({
   }
 
   const showPhotoAvatar = Boolean(avatarUrl) && !avatarFailed;
+  const tierInfo = TIER_META[accountTier as AccountTier] ?? TIER_META.free;
 
   return (
     <section className="py-6 sm:py-10 pb-24 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -297,25 +322,50 @@ export function ProfilePageView({
           <span>Quay lại trang chủ Web Store</span>
         </button>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-          <span>Đã đăng nhập · {user.email}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLedEnabled((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FDF6E7] border border-[#E5DDD2] text-[#4A5550] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <Lightbulb
+              className={`w-3.5 h-3.5 ${ledEnabled ? 'text-amber-500' : 'text-[#8A837A]'}`}
+            />
+            <span>Đèn LED Giáng Sinh: {ledEnabled ? 'Bật' : 'Tắt'}</span>
+          </button>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-[#FDE68A] text-xs font-bold transition-colors cursor-pointer shadow-xs"
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>Trang Quản Trị Admin</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Professional Account Hero Cover Banner (Matches Homepage Luxury Holiday Palette) */}
+      {/* Professional Account Hero Cover Banner with Clean Christmas LED Garland */}
       <div className="p-[1.5px] rounded-[24px] holiday-border-gradient shadow-[0_24px_60px_-28px_rgba(15,41,30,0.3)] mb-6 sm:mb-8">
         <div className="rounded-[22.5px] overflow-hidden bg-white">
-          {/* Pine-to-Crimson Editorial Cover Header */}
-          <div className="relative bg-gradient-to-r from-[#0C2219] via-[#133226] to-[#451215] px-5 sm:px-8 pt-7 pb-14 sm:pt-9 sm:pb-16 text-white overflow-hidden">
+          {/* Pine-to-Crimson Editorial Cover Header with Graceful LED Lights */}
+          <div className="relative bg-gradient-to-r from-[#0C2219] via-[#133226] to-[#451215] px-5 sm:px-8 pt-10 pb-14 sm:pt-12 sm:pb-16 text-white overflow-hidden">
+            {/* Clean Christmas LED Garland draped along top edge */}
+            <ChristmasLedGarland
+              enabled={ledEnabled}
+              className="absolute top-0 left-0 right-0 z-10"
+            />
+
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 right-8 w-64 h-64 rounded-full bg-[#D4A03E]/18 blur-3xl"
+              className="pointer-events-none absolute -top-16 right-8 w-64 h-64 rounded-full bg-[#D4A03E]/16 blur-3xl"
             />
-            <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FDE68A]">
-                  Trang cá nhân · Tài khoản Web Store
+                  Trang cá nhân · Tài khoản Web Store · Mùa Giáng Sinh
                 </p>
                 <h1 className="mt-1 text-xl sm:text-3xl font-bold tracking-tight">
                   Xin chào,{' '}
@@ -345,12 +395,16 @@ export function ProfilePageView({
           </div>
 
           {/* Avatar + Identity Bar Overlapping Cover */}
-          <div className="px-5 sm:px-8 pb-6 -mt-10 sm:-mt-12 relative">
+          <div className="px-5 sm:px-8 pb-6 -mt-10 sm:-mt-12 relative z-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex items-end gap-4 min-w-0">
-                {/* Large Email / Google Avatar Photo with Live Upload Trigger */}
+                {/* Large Persistent Avatar Photo with Subtle Holiday Gold Ring */}
                 <div className="relative shrink-0">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#0F291E] flex items-center justify-center">
+                  <div
+                    className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#0F291E] flex items-center justify-center ${
+                      ledEnabled ? 'ring-2 ring-[#D4A03E]/65' : ''
+                    }`}
+                  >
                     {showPhotoAvatar ? (
                       <img
                         src={avatarUrl as string}
@@ -366,20 +420,13 @@ export function ProfilePageView({
                     )}
                   </div>
 
-                  {/* Live Verified Emerald Dot */}
-                  <span
-                    title="Tài khoản đang hoạt động"
-                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-xs"
-                  >
-                    <CheckCircle2 className="w-3 h-3 text-white" />
-                  </span>
-
                   {/* Upload / Change Avatar Button */}
                   <button
                     type="button"
                     disabled={uploadingAvatar}
                     onClick={() => avatarFileInputRef.current?.click()}
-                    title="Đổi ảnh đại diện"
+                    title="Đổi & lưu ảnh đại diện"
+                    aria-label="Đổi ảnh đại diện"
                     className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-[#FDE68A] border-2 border-white shadow-md inline-flex items-center justify-center cursor-pointer transition-colors disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
@@ -397,22 +444,36 @@ export function ProfilePageView({
                   />
                 </div>
 
-                {/* Name + Email + Provider Badges */}
+                {/* Name + Tier Badge + Email + Join Date */}
                 <div className="min-w-0 pt-2 sm:pt-0 sm:pb-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg sm:text-xl font-bold text-[#141A17] truncate">
                       {displayName}
                     </h2>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-                      <BadgeCheck className="w-3.5 h-3.5 text-emerald-600" />
-                      {provider === 'google' ? 'Google Đã Xác Thực' : 'Email Đã Xác Thực'}
+
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${tierInfo.badgeClass}`}
+                    >
+                      <Crown className="w-3 h-3" />
+                      <span>{tierInfo.name}</span>
                     </span>
+
+                    {isAdmin && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#991B1B] text-[#FDE68A] text-[11px] font-bold">
+                        <Shield className="w-3 h-3" />
+                        <span>ADMIN</span>
+                      </span>
+                    )}
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A5550]">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A5550]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#141A17]">
                       <Mail className="w-3.5 h-3.5 text-[#991B1B] shrink-0" />
                       <span className="truncate">{user.email}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>{provider === 'google' ? 'Google' : 'Email'}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-[#B7791F] shrink-0" />
@@ -422,15 +483,27 @@ export function ProfilePageView({
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={signingOut}
-                onClick={handleSignOut}
-                className="self-start sm:self-end inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5DDD2] bg-[#FBF9F5] hover:bg-red-50 hover:border-red-200 hover:text-[#991B1B] text-xs font-semibold text-[#4A5550] transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>{signingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-end">
+                <button
+                  type="button"
+                  disabled={uploadingAvatar}
+                  onClick={() => avatarFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D4A03E]/60 bg-[#FDF6E7] hover:bg-[#FAECD0] text-[#7C2D12] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <Camera className="w-3.5 h-3.5 text-[#991B1B]" />
+                  <span>{uploadingAvatar ? 'Đang lưu ảnh...' : 'Đổi ảnh đại diện'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={signingOut}
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5DDD2] bg-[#FBF9F5] hover:bg-red-50 hover:border-red-200 hover:text-[#991B1B] text-xs font-semibold text-[#4A5550] transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{signingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -471,12 +544,27 @@ export function ProfilePageView({
             })}
           </nav>
 
-          {/* Compact Quick Stats Card */}
-          <div className="hidden lg:block rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-4 space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">
-              Tóm tắt nhanh
-            </p>
+          {/* Compact Quick Stats + Membership Tier Card */}
+          <div className="rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">
+                Hạng thành viên
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold ${tierInfo.badgeClass}`}
+              >
+                <Crown className="w-3 h-3" />
+                <span>{tierInfo.shortLabel}</span>
+              </span>
+            </div>
+
             <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#5C6661]">Quyền truy cập</span>
+                <span className="font-bold text-[#141A17]">
+                  {canAccessPro ? '14/14 mẫu (Mở P6 & P7)' : '12 mẫu Miễn phí'}
+                </span>
+              </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#5C6661]">Sản phẩm đã đăng</span>
                 <span className="font-bold text-[#141A17] tabular-nums">{productsCount}</span>
@@ -485,18 +573,27 @@ export function ProfilePageView({
                 <span className="text-[#5C6661]">Đơn hàng của tôi</span>
                 <span className="font-bold text-[#141A17] tabular-nums">{myOrders.length}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#5C6661]">Gói dịch vụ</span>
-                <span className="font-bold text-emerald-700">Đang trải nghiệm</span>
-              </div>
             </div>
+
             <button
               type="button"
-              onClick={onNavigateDemoForm}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white py-2.5 text-xs font-bold transition-colors cursor-pointer"
+              onClick={() =>
+                onOpenPaymentUpgrade(
+                  accountTier === 'pro' ? 'svip' : accountTier === 'svip' ? 'ssvip' : 'pro',
+                )
+              }
+              className="btn-shine w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white py-2.5 px-3 text-xs font-bold transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
-              <span>Nâng cấp Pro 50k tháng đầu</span>
+              <span>
+                {accountTier === 'ssvip'
+                  ? 'Gia hạn gói SSVIP'
+                  : accountTier === 'svip'
+                    ? 'Nâng lên SSVIP'
+                    : accountTier === 'pro'
+                      ? 'Nâng lên SVIP / SSVIP'
+                      : 'Nâng hạng Pro / SVIP / SSVIP'}
+              </span>
             </button>
           </div>
         </aside>
