@@ -10,7 +10,9 @@ export type TemplateLayoutType =
   | 'cosmetics'
   | 'teacher_pro'
   | 'booking'
-  | 'food_order';
+  | 'food_order'
+  | 'product_launch'
+  | 'app_showcase';
 
 export type TemplateCategoryId = 'all' | 'fashion' | 'tech' | 'cosmetics' | 'personal_edu' | 'service_fb';
 
@@ -217,8 +219,10 @@ export interface StoreTemplate {
     | 'cosmetics'
     | 'teacher-pro'
     | 'spa-booking'
-    | 'food-order';
-  code: 'F1' | 'F2' | 'F3' | 'A1' | 'A2' | 'B1' | 'B2' | 'P1' | 'P2' | 'P3';
+    | 'food-order'
+    | 'product-launch'
+    | 'app-showcase';
+  code: 'F1' | 'F2' | 'F3' | 'A1' | 'A2' | 'B1' | 'B2' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
   tier: TemplateTier;
   categoryGroup: TemplateCategoryGroup;
   layoutType: TemplateLayoutType;
@@ -277,12 +281,16 @@ export const IMAGES = {
   p1TeacherMathPro: '/src/assets/images/p1_teacher_math_pro_1797486050808.jpg',
   p2SpaAnYen: '/src/assets/images/p2_spa_anyen_1797486051123.jpg',
   p3FoodHealthy: '/src/assets/images/p3_food_healthy_1797486051732.jpg',
+  p4ProductHero: '/src/assets/images/p4_product_hero_1797555336509.jpg',
+  p4ProductFilter: '/src/assets/images/p4_product_filter_1797555337924.jpg',
+  p4ProductLifestyle: '/src/assets/images/p4_product_lifestyle_1797555339080.jpg',
+  p5AppLifestyle: '/src/assets/images/p5_app_lifestyle_1797555337988.jpg',
 } as const;
 
 export const TEMPLATE_TIER_TABS: { id: 'all' | TemplateTier; label: string }[] = [
-  { id: 'all', label: 'Tất cả (10)' },
+  { id: 'all', label: 'Tất cả (12)' },
   { id: 'free', label: 'Miễn phí 0đ (3)' },
-  { id: 'pro', label: 'Pro 149k · Mở bán 50k (7)' },
+  { id: 'pro', label: 'Pro 149k · Mở bán 50k (9)' },
 ];
 
 export const TEMPLATE_GROUP_CHIPS: { id: 'all' | TemplateCategoryGroup; label: string }[] = [
@@ -1968,6 +1976,106 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
         badgeText: 'Ép tươi mỗi sáng',
       },
     ],
+  },
+  {
+    id: 'product-launch',
+    code: 'P4',
+    tier: 'pro',
+    categoryGroup: 'retail_wholesale',
+    layoutType: 'product_launch',
+    badgePrice: 'Pro 149k/tháng · Mở bán 50k',
+    name: 'Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)',
+    subtitle:
+      'Landing Page ra mắt sản phẩm cao cấp tông trắng sáng Bắc Âu, bố cục hình ảnh 2 bên luân phiên & hiệu ứng trượt mượt khi cuộn.',
+    categoryId: 'tech',
+    categoryLabel: 'Giới thiệu Sản phẩm & Công nghệ',
+    formIndustryValue: 'Giới thiệu Sản phẩm / Ứng dụng',
+    storeBrandName: 'Aura Living Vietnam',
+    storeDomain: 'aurapure.webdepshop.vn',
+    storeTagline: 'Ra mắt Máy Lọc Không Khí HEPA H14 — Thiết kế tối giản chuẩn Bắc Âu',
+    accentColor: '#0284C7',
+    brandTheme: {
+      promoBg: 'bg-[#0284C7]',
+      heroBg: 'from-sky-50 via-white to-emerald-50',
+      accentText: 'text-[#0284C7]',
+      primaryBtn: 'bg-[#0284C7] hover:bg-[#0369A1]',
+      softSurface: 'bg-sky-50/70 border-sky-200/80',
+      badgePill: 'bg-sky-50 text-sky-800 border border-sky-200',
+      flashSaleTitle: 'Đặt trước Đợt 1 — Tặng lõi lọc HEPA H14 trị giá 1.290.000đ',
+      storeAddress: 'Showroom Aura Living — 88 Nguyễn Cơ Thạch, Thủ Đức, TP.HCM',
+      storeHotline: '1900 6886',
+    },
+    heroImage: IMAGES.p4ProductHero,
+    showcaseBanner: IMAGES.p4ProductHero,
+    rentalPriceLabel: '149.000đ / tháng',
+    features: [
+      'Bố cục 2 bên luân phiên (Trái–Phải) & hiệu ứng animation trượt mượt khi cuộn xuống',
+      'Chọn màu hoàn thiện trực tiếp, khám phá lõi lọc 3 lớp & giả lập 3 chế độ gió sống động',
+      'Đặt trước Pre-Order lưu đơn Supabase kèm mã VietQR tự động tức thì',
+    ],
+    storeCategories: ['Tổng quan', 'Công nghệ HEPA H14', 'Không gian sống', 'Đặt trước'],
+    heroSlides: [
+      {
+        id: 'p4-s1',
+        kicker: 'RA MẮT FLAGSHIP 2026 · HEPA H14',
+        title: 'Aura Pure S1 — Không Khí Tinh Khiết Chuẩn Bắc Âu',
+        subtitle:
+          'Lọc sạch 99,995% bụi mịn PM0.3, vận hành siêu êm 18 dB và tự động điều chỉnh theo cảm biến laser thời gian thực.',
+        ctaLabel: 'Đặt trước nhận ưu đãi',
+        image: IMAGES.p4ProductHero,
+      },
+    ],
+    products: [],
+  },
+  {
+    id: 'app-showcase',
+    code: 'P5',
+    tier: 'pro',
+    categoryGroup: 'service_fb',
+    layoutType: 'app_showcase',
+    badgePrice: 'Pro 149k/tháng · Mở bán 50k',
+    name: 'Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)',
+    subtitle:
+      'Trang giới thiệu Mobile App sáng rực rỡ chuẩn Fintech, bố cục 2 bên kết hợp iPhone tương tác trực tiếp & thanh trượt tính tiết kiệm.',
+    categoryId: 'tech',
+    categoryLabel: 'Giới thiệu Ứng dụng & SaaS',
+    formIndustryValue: 'Giới thiệu Sản phẩm / Ứng dụng',
+    storeBrandName: 'FinFlow App',
+    storeDomain: 'finflow.webdepshop.vn',
+    storeTagline: 'Ứng dụng Quản Lý Chi Tiêu & Tiết Kiệm Thông Minh Cho Thế Hệ Mới',
+    accentColor: '#2563EB',
+    brandTheme: {
+      promoBg: 'bg-[#2563EB]',
+      heroBg: 'from-blue-50 via-white to-cyan-50',
+      accentText: 'text-[#2563EB]',
+      primaryBtn: 'bg-[#2563EB] hover:bg-[#1D4ED8]',
+      softSurface: 'bg-blue-50/70 border-blue-200/80',
+      badgePill: 'bg-blue-50 text-blue-800 border border-blue-200',
+      flashSaleTitle: 'Miễn phí tải trên App Store & Google Play · Hơn 250.000 người dùng',
+      storeAddress: 'FinFlow Technologies — Tòa nhà Deutsches Haus, Quận 1, TP.HCM',
+      storeHotline: '1900 8899',
+    },
+    heroImage: IMAGES.p5AppLifestyle,
+    showcaseBanner: IMAGES.p5AppLifestyle,
+    rentalPriceLabel: '149.000đ / tháng',
+    features: [
+      'Giao diện tươi sáng hiện đại, hiệu ứng scroll-reveal trượt 2 bên mượt mà từng phân khu',
+      'Bấm thử ngay màn hình iPhone 3 tab, biểu đồ chi tiêu theo tháng & thanh trượt tính tiết kiệm',
+      'Carousel xem trước 3 màn hình App thực tế kèm popup mã QR tải App Store / Google Play',
+    ],
+    storeCategories: ['Tính năng', 'Trải nghiệm App', 'Mô phỏng tiết kiệm', 'Tải ứng dụng'],
+    heroSlides: [
+      {
+        id: 'p5-s1',
+        kicker: 'ỨNG DỤNG TÀI CHÍNH THẾ HỆ MỚI · 4.9★',
+        title: 'FinFlow — Kiểm Soát Mọi Khoản Chi Trong 3 Giây',
+        subtitle:
+          'Tự động phân loại hóa đơn, nhắc hạn mức thông minh và tạo quỹ tiết kiệm linh hoạt ngay trên điện thoại.',
+        ctaLabel: 'Tải App miễn phí',
+        image: IMAGES.p5AppLifestyle,
+      },
+    ],
+    products: [],
   },
 ];
 

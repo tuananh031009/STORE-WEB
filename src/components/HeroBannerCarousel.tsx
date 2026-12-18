@@ -45,7 +45,7 @@ interface HeroBannerCarouselProps {
 const KEY_METRICS = [
   { value: '0đ bắt đầu', label: '3 mẫu miễn phí trải nghiệm thực tế ngay' },
   { value: '50.000đ', label: 'Ưu đãi tháng đầu gói Pro (10 suất)' },
-  { value: '10+ mẫu', label: 'Đa ngành: Bán hàng, Spa, Khóa học, F&B' },
+  { value: '12 mẫu', label: 'Đa ngành: Bán hàng, Sản phẩm, App, Spa, F&B' },
   { value: 'Hỗ trợ 1:1', label: 'Kỹ thuật trực tiếp qua Zalo trong ngày' },
 ];
 
@@ -60,10 +60,14 @@ const SLIDE_GLOW_RINGS: Record<StoreTemplate['id'], string> = {
   'teacher-pro': 'from-blue-800 via-[#D4A03E] to-[#0F291E]',
   'spa-booking': 'from-rose-800 via-[#D4A03E] to-[#14532D]',
   'food-order': 'from-green-800 via-[#D4A03E] to-[#991B1B]',
+  'product-launch': 'from-sky-500 via-cyan-400 to-emerald-500',
+  'app-showcase': 'from-blue-600 via-cyan-400 to-orange-400',
 };
 
-// Order hero carousel with flagship Pro stores first, then Service/Edu & Free templates
+// Order hero carousel with flagship bright showcases & Pro stores first, then Service/Edu & Free templates
 const HERO_CAROUSEL_ORDER: StoreTemplate['id'][] = [
+  'product-launch',
+  'app-showcase',
   'wholesale-fashion',
   'tech-store',
   'food-order',
@@ -252,8 +256,8 @@ export function HeroBannerCarousel({
 
             <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.78] max-w-xl">
               Ngừng mất 8–12% phí sàn và mất khách vì gửi ảnh rời rạc. Trải nghiệm ngay 3 mẫu miễn
-              phí 0đ — nâng cấp gói Pro mở khóa trọn bộ 10 mẫu đa ngành, đặt lịch, giỏ hàng &amp;
-              VietQR tự động.
+              phí 0đ — nâng cấp gói Pro mở khóa trọn bộ 12 mẫu đa ngành: bán hàng, giới thiệu sản
+              phẩm, ứng dụng, đặt lịch &amp; VietQR tự động.
             </p>
           </div>
 

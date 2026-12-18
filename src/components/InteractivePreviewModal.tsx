@@ -56,6 +56,8 @@ import { TeacherBasicPreview } from './preview/TeacherBasicPreview';
 import { MenuBasicPreview } from './preview/MenuBasicPreview';
 import { TeacherProPreview } from './preview/TeacherProPreview';
 import { SpaBookingPreview } from './preview/SpaBookingPreview';
+import { ProductLaunchPreview } from './preview/ProductLaunchPreview';
+import { AppShowcasePreview } from './preview/AppShowcasePreview';
 import { StoreHeroCarousel } from './preview/StoreHeroCarousel';
 import { getStoreVisualSystem } from './preview/storeVisualSystems';
 import { useAuth } from '../contexts/AuthContext';
@@ -729,7 +731,7 @@ export function InteractivePreviewModal({
       {!isRealMobile && (
         <div className="bg-slate-50 border-b border-slate-200 px-5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
           <span className="text-xs font-medium text-slate-500 shrink-0 mr-1">
-            Chuyển 10 mẫu:
+            Chuyển {STORE_TEMPLATES.length} mẫu:
           </span>
           {STORE_TEMPLATES.map((tpl) => {
             const active = tpl.id === template.id;
@@ -774,7 +776,9 @@ export function InteractivePreviewModal({
             template.layoutType === 'teacher_basic' ||
             template.layoutType === 'menu_basic' ||
             template.layoutType === 'teacher_pro' ||
-            template.layoutType === 'booking'
+            template.layoutType === 'booking' ||
+            template.layoutType === 'product_launch' ||
+            template.layoutType === 'app_showcase'
               ? 'bg-white text-slate-900'
               : visual.canvasBg
           } flex flex-col overflow-hidden transition-all duration-300 ${
@@ -804,7 +808,9 @@ export function InteractivePreviewModal({
           template.layoutType === 'teacher_basic' ||
           template.layoutType === 'menu_basic' ||
           template.layoutType === 'teacher_pro' ||
-          template.layoutType === 'booking' ? (
+          template.layoutType === 'booking' ||
+          template.layoutType === 'product_launch' ||
+          template.layoutType === 'app_showcase' ? (
             <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto">
               {template.layoutType === 'portfolio' && (
                 <PortfolioPreview
@@ -853,6 +859,23 @@ export function InteractivePreviewModal({
                   template={template}
                   isMobileView={isMobileUI}
                   currentUserId={user?.id}
+                  onShowToast={showToast}
+                />
+              )}
+              {template.layoutType === 'product_launch' && (
+                <ProductLaunchPreview
+                  template={template}
+                  isMobileView={isMobileUI}
+                  scrollContainerRef={scrollContainerRef}
+                  currentUserId={user?.id}
+                  onShowToast={showToast}
+                />
+              )}
+              {template.layoutType === 'app_showcase' && (
+                <AppShowcasePreview
+                  template={template}
+                  isMobileView={isMobileUI}
+                  scrollContainerRef={scrollContainerRef}
                   onShowToast={showToast}
                 />
               )}

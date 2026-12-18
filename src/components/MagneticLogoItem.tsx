@@ -234,6 +234,36 @@ export function StoreBrandLogoMark({
     );
   }
 
+  if (templateId === 'product-launch') {
+    return (
+      <span
+        className={`${className} rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white inline-flex items-center justify-center shrink-0 shadow-xs`}
+        aria-hidden="true"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 9.5H14.5C16.2 9.5 17.5 8.2 17.5 6.5C17.5 4.8 16.2 3.5 14.5 3.5C13.2 3.5 12.1 4.3 11.7 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M3 13.5H17.5C19.2 13.5 20.5 14.8 20.5 16.5C20.5 18.2 19.2 19.5 17.5 19.5C16.1 19.5 15 18.6 14.6 17.4" stroke="#E0F2FE" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M5 17H11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (templateId === 'app-showcase') {
+    return (
+      <span
+        className={`${className} rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white inline-flex items-center justify-center shrink-0 shadow-xs`}
+        aria-hidden="true"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="6" y="3.5" width="12" height="17" rx="2.8" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M9.5 12.5L11.5 10.5L13.2 12L15.2 9.2" stroke="#67E8F9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M10.2 17H13.8" stroke="#DBEAFE" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+
   return (
     <span
       className={`${className} rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center shrink-0 shadow-xs`}

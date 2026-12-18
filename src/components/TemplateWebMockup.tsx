@@ -7,8 +7,10 @@ import {
   PlayCircle,
   QrCode,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   Star,
+  Wind,
 } from 'lucide-react';
 import { formatVND, IMAGES, type StoreTemplate } from '../data/templates';
 import { SafeImage } from './SafeImage';
@@ -613,6 +615,104 @@ function renderCompactWebsiteBody(template: StoreTemplate, _compact: boolean) {
                 <CalendarCheck2 className="w-2.5 h-2.5" />
                 Xác nhận lịch
               </span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P4: PRODUCT LAUNCH — NORDIC DAYLIGHT 2-SIDED SHOWCASE (AURA PURE S1)
+     * ========================================================================= */
+    case 'product-launch': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#F8FBFF] via-white to-[#F0F9FF] text-slate-900">
+          <div className="shrink-0 px-3 py-1.5 bg-white border-b border-sky-100 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-900">
+              <Wind className="w-3 h-3 text-sky-500" />
+              AURA PURE <span className="text-sky-600">S1</span>
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[7px] font-bold">
+              HEPA H14
+            </span>
+          </div>
+
+          <div className="flex-1 min-h-0 grid grid-cols-12 items-center gap-2 p-3">
+            <div className="col-span-6 space-y-1.5">
+              <span className="text-[7px] font-bold uppercase tracking-wider text-sky-600">
+                FLAGSHIP 2026 · 18 dB
+              </span>
+              <p className="text-[12.5px] font-extrabold leading-tight text-slate-950 line-clamp-2">
+                Hít Thở Khí Sạch 99,995% Chuẩn Bắc Âu
+              </p>
+              <div className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-50 border border-sky-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-200 border border-emerald-400" />
+                <span className="text-[7.5px] font-extrabold text-sky-700 ml-1 tabular-nums">
+                  8.990.000đ
+                </span>
+              </div>
+              <span className="inline-block px-2 py-0.5 rounded bg-sky-600 text-white text-[7px] font-bold">
+                Đặt trước nhận quà →
+              </span>
+            </div>
+
+            <div className="col-span-6 h-full rounded-xl overflow-hidden border border-sky-100 bg-white shadow-sm">
+              <SafeImage
+                src={IMAGES.p4ProductHero}
+                alt={template.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P5: APP SHOWCASE — BRIGHT FINTECH 2-SIDED APP LANDING (FINFLOW)
+     * ========================================================================= */
+    case 'app-showcase': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#F5F9FF] via-white to-[#ECFEFF] text-slate-900">
+          <div className="shrink-0 px-3 py-1.5 bg-white border-b border-blue-100 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-950">
+              <Smartphone className="w-3 h-3 text-blue-600" />
+              Fin<span className="text-blue-600">Flow</span> App
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[7px] font-bold">
+              4.9★ iOS/Android
+            </span>
+          </div>
+
+          <div className="flex-1 min-h-0 grid grid-cols-12 items-center gap-2 p-3">
+            <div className="col-span-7 space-y-1.5">
+              <span className="text-[7px] font-bold uppercase tracking-wider text-blue-600">
+                250K+ NGƯỜI DÙNG
+              </span>
+              <p className="text-[12.5px] font-extrabold leading-tight text-slate-950 line-clamp-2">
+                Quản Lý Chi Tiêu &amp; Tiết Kiệm Trong 3 Giây
+              </p>
+              <div className="space-y-1">
+                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" />
+                </div>
+                <p className="text-[7.5px] font-bold text-slate-600 tabular-nums">
+                  Số dư ví: <span className="text-blue-600">48.650.000đ</span>
+                </p>
+              </div>
+              <span className="inline-block px-2 py-0.5 rounded bg-blue-600 text-white text-[7px] font-bold">
+                Tải App miễn phí →
+              </span>
+            </div>
+
+            <div className="col-span-5 h-full rounded-xl overflow-hidden border border-blue-100 bg-white shadow-sm">
+              <SafeImage
+                src={IMAGES.p5AppLifestyle}
+                alt={template.name}
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>

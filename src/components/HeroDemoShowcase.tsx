@@ -4,15 +4,20 @@ import {
   Check,
   Clock,
   Coffee,
+  Download,
   GraduationCap,
   MessageCircle,
   PlayCircle,
   QrCode,
+  ShieldCheck,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   Star,
+  TrendingUp,
+  Wind,
 } from 'lucide-react';
-import { formatVND, type StoreTemplate } from '../data/templates';
+import { formatVND, IMAGES, type StoreTemplate } from '../data/templates';
 import { SafeImage } from './SafeImage';
 import { getStoreVisualSystem } from './preview/storeVisualSystems';
 
@@ -1017,6 +1022,229 @@ function renderFullDemoHero(template: StoreTemplate) {
                   <CalendarCheck2 className="w-3.5 h-3.5" />
                   <span>Xác nhận lịch</span>
                 </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P4: PRODUCT LAUNCH — NORDIC DAYLIGHT 2-SIDED FLAGSHIP SHOWCASE (AURA PURE S1)
+     * ========================================================================= */
+    case 'product-launch': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#F8FBFF] via-white to-[#F0F9FF] text-slate-900">
+          {/* Bright Nordic Glass Header */}
+          <div className="shrink-0 h-10 sm:h-12 px-4 sm:px-7 bg-white/95 border-b border-sky-100 flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-xs sm:text-base font-extrabold tracking-tight text-slate-900">
+              <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-cyan-500 text-white inline-flex items-center justify-center shadow-xs">
+                <Wind className="w-3.5 h-3.5" />
+              </span>
+              <span>AURA PURE <span className="text-sky-600">S1</span></span>
+            </span>
+
+            <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-500">
+              <span className="text-sky-600 border-b-2 border-sky-500 pb-0.5">Thiết kế</span>
+              <span>Lõi lọc HEPA H14</span>
+              <span>Chế độ gió 18 dB</span>
+              <span>Đặt trước</span>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] sm:text-xs font-bold shadow-xs">
+              <span>Đặt trước · 8.990.000đ</span>
+            </span>
+          </div>
+
+          {/* 2-Sided Bright Flagship Split */}
+          <div className="flex-1 min-h-0 grid grid-cols-12 items-center px-4 sm:px-8 lg:px-10 py-4 gap-4 sm:gap-8 overflow-hidden">
+            {/* Left Copy, Finish Swatches & Specs */}
+            <div className="col-span-6 space-y-2.5 sm:space-y-4">
+              <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-sky-600">
+                <span>FLAGSHIP 2026</span>
+                <span>·</span>
+                <span className="text-emerald-600">HEPA H14 Y TẾ</span>
+              </div>
+
+              <h3 className="text-xl sm:text-3xl lg:text-[2.35rem] font-extrabold tracking-tight leading-[1.1] text-slate-950">
+                Hít Thở Khí Sạch{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-emerald-500">
+                  99,995%
+                </span>{' '}
+                Mỗi Giây
+              </h3>
+
+              <p className="hidden sm:block text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md line-clamp-2">
+                Máy lọc không khí chuẩn Bắc Âu vận hành siêu êm 18 dB, tự động quét laser bụi mịn PM0.3 và bảo vệ giấc ngủ cả gia đình.
+              </p>
+
+              {/* 3 Interactive Finish Swatches */}
+              <div className="flex items-center gap-2.5 text-[11px] sm:text-xs text-slate-600 font-semibold">
+                <span>Màu sắc:</span>
+                <span className="w-5 h-5 rounded-full bg-slate-50 border-2 border-sky-500 ring-2 ring-sky-200 inline-block" />
+                <span className="w-4 h-4 rounded-full bg-slate-300 border border-slate-400 inline-block" />
+                <span className="w-4 h-4 rounded-full bg-emerald-200 border border-emerald-400 inline-block" />
+                <span className="hidden sm:inline text-slate-800">Trắng Sứ Tuyết</span>
+              </div>
+
+              {/* Crisp Metric Strip */}
+              <div className="grid grid-cols-3 gap-2 max-w-md pt-0.5">
+                {[
+                  { val: '18 dB', label: 'Siêu êm ban đêm' },
+                  { val: '620 m³/h', label: 'Lưu lượng CADR' },
+                  { val: '85 m²', label: 'Phủ rộng phòng' },
+                ].map((m) => (
+                  <div
+                    key={m.val}
+                    className="rounded-xl bg-white border border-sky-100 px-2.5 py-2 shadow-2xs"
+                  >
+                    <p className="text-xs sm:text-sm font-extrabold text-slate-950 tabular-nums">
+                      {m.val}
+                    </p>
+                    <p className="text-[9px] sm:text-[10px] text-slate-500 truncate">{m.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Sunlit Hero Product Photography + Secondary Filter Card */}
+            <div className="col-span-6 h-full max-h-[340px] relative flex items-center justify-center">
+              <div className="w-full h-full rounded-2xl overflow-hidden border border-sky-100 bg-white shadow-[0_24px_60px_-24px_rgba(2,132,199,0.28)] relative">
+                <SafeImage
+                  src={IMAGES.p4ProductHero}
+                  alt="Aura Pure S1 Máy Lọc Không Khí"
+                  className="w-full h-full object-cover"
+                />
+                {/* Floating Air Quality HUD Card */}
+                <div className="hidden sm:flex items-center gap-2.5 absolute bottom-3 left-3 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-sky-100 shadow-lg">
+                  <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 inline-flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+                      AQI 04 · Tinh khiết
+                    </p>
+                    <p className="text-xs font-extrabold text-slate-900">
+                      Lọc 3 lớp HEPA H14 + Than hoạt tính
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P5: APP SHOWCASE — BRIGHT MODERN FINTECH 2-SIDED MOBILE APP (FINFLOW)
+     * ========================================================================= */
+    case 'app-showcase': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-gradient-to-br from-[#F5F9FF] via-white to-[#ECFEFF] text-slate-900">
+          {/* Bright App Header */}
+          <div className="shrink-0 h-10 sm:h-12 px-4 sm:px-7 bg-white/95 border-b border-blue-100 flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-xs sm:text-base font-extrabold tracking-tight text-slate-950">
+              <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-white inline-flex items-center justify-center shadow-xs">
+                <Smartphone className="w-3.5 h-3.5" />
+              </span>
+              <span>Fin<span className="text-blue-600">Flow</span></span>
+            </span>
+
+            <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-500">
+              <span className="text-blue-600 border-b-2 border-blue-600 pb-0.5">Tính năng</span>
+              <span>Phân tích chi tiêu</span>
+              <span>Quỹ tiết kiệm</span>
+              <span>4.9★ App Store</span>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-[11px] sm:text-xs font-bold shadow-xs">
+              <Download className="w-3.5 h-3.5" />
+              <span>Tải miễn phí</span>
+            </span>
+          </div>
+
+          {/* 2-Sided Bright Mobile App Hero */}
+          <div className="flex-1 min-h-0 grid grid-cols-12 items-center px-4 sm:px-8 lg:px-10 py-4 gap-4 sm:gap-8 overflow-hidden">
+            {/* Left Copy & Metrics */}
+            <div className="col-span-7 sm:col-span-6 space-y-2.5 sm:space-y-4">
+              <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] text-blue-600">
+                <span>ỨNG DỤNG TÀI CHÍNH #1</span>
+                <span>·</span>
+                <span className="text-orange-500">250K+ NGƯỜI DÙNG</span>
+              </div>
+
+              <h3 className="text-xl sm:text-3xl lg:text-[2.3rem] font-extrabold tracking-tight leading-[1.1] text-slate-950">
+                Kiểm Soát Mọi Khoản Chi{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-orange-500">
+                  Trong 3 Giây
+                </span>
+              </h3>
+
+              <p className="hidden sm:block text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md line-clamp-2">
+                Tự động đồng bộ giao dịch ngân hàng, cảnh báo vượt ngân sách và tích lũy quỹ mục tiêu thông minh ngay trên điện thoại.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md shadow-blue-600/20">
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Quét QR tải App</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <span>4.9/5 · iOS &amp; Android</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Right Interactive-Look Phone Frame + Sunlit Lifestyle Card */}
+            <div className="col-span-5 sm:col-span-6 h-full flex items-center justify-center gap-4">
+              {/* Crisp Bright iPhone UI Preview */}
+              <div className="w-full max-w-[230px] rounded-[26px] border-[5px] border-slate-900 bg-white shadow-[0_24px_55px_-20px_rgba(37,99,235,0.35)] overflow-hidden">
+                <div className="bg-gradient-to-r from-blue-600 to-cyan-500 p-3 text-white">
+                  <div className="flex items-center justify-between text-[9px] text-blue-100 font-semibold">
+                    <span>Tổng số dư ví</span>
+                    <span>+18,4%</span>
+                  </div>
+                  <p className="text-base sm:text-lg font-extrabold tabular-nums mt-0.5">
+                    48.650.000đ
+                  </p>
+                </div>
+                <div className="p-3 space-y-2 bg-slate-50/70">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-700">
+                    <span>Chi tiêu tháng 12</span>
+                    <span className="text-blue-600 inline-flex items-center gap-0.5">
+                      <TrendingUp className="w-3 h-3" /> Tối ưu
+                    </span>
+                  </div>
+                  {[
+                    { name: 'Ăn uống & Cafe', pct: 'w-[68%]', color: 'bg-blue-500', amt: '3,2tr' },
+                    { name: 'Quỹ du lịch Nhật', pct: 'w-[84%]', color: 'bg-cyan-500', amt: '12,5tr' },
+                    { name: 'Tiết kiệm tự động', pct: 'w-[54%]', color: 'bg-orange-400', amt: '5,0tr' },
+                  ].map((bar) => (
+                    <div key={bar.name} className="space-y-0.5">
+                      <div className="flex justify-between text-[9px] font-semibold text-slate-600">
+                        <span>{bar.name}</span>
+                        <span className="font-bold text-slate-900 tabular-nums">{bar.amt}</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                        <div className={`h-full rounded-full ${bar.color} ${bar.pct}`} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Companion Lifestyle Photo Card (Desktop) */}
+              <div className="hidden lg:block w-[175px] h-[230px] rounded-2xl overflow-hidden border border-blue-100 shadow-lg shrink-0 relative">
+                <SafeImage
+                  src={IMAGES.p5AppLifestyle}
+                  alt="Người dùng FinFlow App"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-2 bottom-2 rounded-xl bg-white/95 backdrop-blur-sm px-2.5 py-1.5 text-[10px] font-bold text-slate-900 shadow-sm">
+                  Tiết kiệm +4,2tr/tháng
+                </div>
               </div>
             </div>
           </div>

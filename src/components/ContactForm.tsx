@@ -40,6 +40,7 @@ export const INDUSTRY_OPTIONS = [
   'Giáo dục / Gia sư / Khóa học',
   'Spa / Salon / Dịch vụ',
   'Cafe / Đồ ăn F&B',
+  'Giới thiệu Sản phẩm / Ứng dụng',
   'Cần sửa web cũ',
 ] as const;
 
@@ -54,6 +55,8 @@ export const TEMPLATE_CODE_OPTIONS = [
   { value: 'P1', label: 'Mã P1 (Pro 149k · Mở bán 50k) — Thầy Cô & Khóa Học VietQR' },
   { value: 'P2', label: 'Mã P2 (Pro 149k · Mở bán 50k) — Đặt Lịch Dịch Vụ (Spa / Nail)' },
   { value: 'P3', label: 'Mã P3 (Pro 149k · Mở bán 50k) — Đồ Ăn / Thực Phẩm Sạch F&B' },
+  { value: 'P4', label: 'Mã P4 (Pro 149k · Mở bán 50k) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
+  { value: 'P5', label: 'Mã P5 (Pro 149k · Mở bán 50k) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
   { value: 'Tư vấn thêm', label: 'Chưa chọn — Cần tư vấn mã phù hợp' },
 ] as const;
 
