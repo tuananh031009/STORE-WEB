@@ -264,6 +264,35 @@ export function StoreBrandLogoMark({
     );
   }
 
+  if (templateId === 'flagship-luxury') {
+    return (
+      <span
+        className={`${className} rounded-xl bg-[#111111] text-white inline-flex items-center justify-center shrink-0 shadow-xs border border-[#9A7B4F]/40`}
+        aria-hidden="true"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M7.5 5.5V18.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" />
+          <path d="M16.5 5.5L9.5 12L17 18.5" stroke="#C9AE82" strokeWidth="1.9" strokeLinecap="square" strokeLinejoin="miter" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (templateId === 'brand-showcase') {
+    return (
+      <span
+        className={`${className} rounded-xl bg-[#1B3B2B] text-[#F8F6F2] inline-flex items-center justify-center shrink-0 shadow-xs border border-[#A67C52]/55`}
+        aria-hidden="true"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M5.5 6.5L10.2 17.5L14.8 6.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M14.5 17.5H19" stroke="#D9B98E" strokeWidth="1.75" strokeLinecap="round" />
+          <path d="M14.5 11.5V17.5" stroke="#D9B98E" strokeWidth="1.75" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+
   return (
     <span
       className={`${className} rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center shrink-0 shadow-xs`}

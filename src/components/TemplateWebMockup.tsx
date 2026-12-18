@@ -718,5 +718,94 @@ function renderCompactWebsiteBody(template: StoreTemplate, _compact: boolean) {
         </div>
       );
     }
+
+    /* =========================================================================
+     * P6: FLAGSHIP LUXURY — EDITORIAL MINIMALIST STORE (KOVA WEAR)
+     * ========================================================================= */
+    case 'flagship-luxury': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-white text-[#111111]">
+          <div className="shrink-0 bg-[#111111] text-white text-[6.5px] py-0.5 text-center tracking-wider">
+            Freeship đơn từ 499.000đ · Đổi trả 30 ngày
+          </div>
+          <div className="shrink-0 px-3 py-1.5 bg-white border-b border-[#EAEAEA] flex items-center justify-between">
+            <span className="text-[9.5px] font-bold tracking-[0.2em] uppercase text-[#111111]">
+              KOVA WEAR
+            </span>
+            <span className="inline-flex items-center gap-1 text-[7.5px] font-semibold text-[#111111]">
+              <ShoppingBag className="w-2.5 h-2.5" />
+              (2)
+            </span>
+          </div>
+
+          <div className="relative flex-1 min-h-0 bg-[#111111] overflow-hidden">
+            <SafeImage
+              src={IMAGES.p6KovaHero}
+              alt="KOVA WEAR Flagship Store"
+              className="w-full h-full object-cover object-[center_20%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-transparent" />
+            <div className="absolute inset-0 p-3 flex flex-col justify-end text-white space-y-1">
+              <span className="text-[6.5px] uppercase tracking-[0.22em] text-white/85">
+                NEW COLLECTION 2026
+              </span>
+              <p className="font-holiday-serif text-[14px] leading-tight text-white line-clamp-2">
+                Kiến Trúc Tối Giản Trong Từng Đường Cắt
+              </p>
+              <div className="flex items-center justify-between pt-1">
+                <span className="px-2 py-0.5 bg-white text-[#111111] text-[7px] font-semibold uppercase tracking-wider">
+                  Khám phá ngay
+                </span>
+                <span className="text-[7px] text-white/80 font-mono">VietQR · COD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P7: BRAND SHOWCASE — LUXURY ARCHITECTURAL LOOKBOOK (VERA LIVING)
+     * ========================================================================= */
+    case 'brand-showcase': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-[#F8F6F2] text-[#141414]">
+          <div className="shrink-0 px-3 py-1.5 bg-[#F8F6F2] border-b border-[#E5DED3] flex items-center justify-between">
+            <span className="font-holiday-serif text-[9.5px] tracking-[0.2em] uppercase text-[#141414]">
+              VERA LIVING
+            </span>
+            <span className="px-1.5 py-0.5 border border-[#141414] text-[6.5px] uppercase tracking-wider font-semibold text-[#141414]">
+              Đặt lịch Showroom
+            </span>
+          </div>
+
+          <div className="relative flex-1 min-h-0 bg-[#141414] overflow-hidden">
+            <SafeImage
+              src={IMAGES.p7VeraHero}
+              alt="VERA LIVING Brand Showcase"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/88 via-[#141414]/30 to-transparent" />
+            <div className="absolute inset-0 p-3 flex flex-col justify-end text-[#F8F6F2] space-y-1">
+              <span className="text-[6.5px] uppercase tracking-[0.22em] text-[#E6C9A2]">
+                FLAGSHIP LOOKBOOK 2026
+              </span>
+              <p className="font-holiday-serif text-[13.5px] leading-tight text-[#F8F6F2] line-clamp-2">
+                Sự Tĩnh Tại Từ Đá Travertine &amp; Gỗ Tự Nhiên
+              </p>
+              <div className="flex items-center justify-between pt-1">
+                <span className="px-2 py-0.5 bg-[#F8F6F2] text-[#141414] text-[6.5px] font-semibold uppercase tracking-wider">
+                  Khám phá Bộ sưu tập
+                </span>
+                <span className="text-[6.5px] text-[#E6C9A2] uppercase tracking-wider">
+                  Gallery · Báo giá
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
   }
 }
+

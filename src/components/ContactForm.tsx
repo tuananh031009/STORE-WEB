@@ -57,6 +57,8 @@ export const TEMPLATE_CODE_OPTIONS = [
   { value: 'P3', label: 'Mã P3 (Pro 149k · Mở bán 50k) — Đồ Ăn / Thực Phẩm Sạch F&B' },
   { value: 'P4', label: 'Mã P4 (Pro 149k · Mở bán 50k) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
   { value: 'P5', label: 'Mã P5 (Pro 149k · Mở bán 50k) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
+  { value: 'P6', label: 'Mã P6 (Pro 149k · Mở bán 50k) — Flagship E-Commerce Thương Hiệu Lớn (KOVA WEAR)' },
+  { value: 'P7', label: 'Mã P7 (Pro 149k · Mở bán 50k) — Brand Showcase & Lookbook Cao Cấp (VERA LIVING)' },
   { value: 'Tư vấn thêm', label: 'Chưa chọn — Cần tư vấn mã phù hợp' },
 ] as const;
 

@@ -12,7 +12,9 @@ export type TemplateLayoutType =
   | 'booking'
   | 'food_order'
   | 'product_launch'
-  | 'app_showcase';
+  | 'app_showcase'
+  | 'flagship_luxury'
+  | 'brand_showcase';
 
 export type TemplateCategoryId = 'all' | 'fashion' | 'tech' | 'cosmetics' | 'personal_edu' | 'service_fb';
 
@@ -221,8 +223,10 @@ export interface StoreTemplate {
     | 'spa-booking'
     | 'food-order'
     | 'product-launch'
-    | 'app-showcase';
-  code: 'F1' | 'F2' | 'F3' | 'A1' | 'A2' | 'B1' | 'B2' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
+    | 'app-showcase'
+    | 'flagship-luxury'
+    | 'brand-showcase';
+  code: 'F1' | 'F2' | 'F3' | 'A1' | 'A2' | 'B1' | 'B2' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6' | 'P7';
   tier: TemplateTier;
   categoryGroup: TemplateCategoryGroup;
   layoutType: TemplateLayoutType;
@@ -285,12 +289,26 @@ export const IMAGES = {
   p4ProductFilter: '/src/assets/images/p4_product_filter_1797555337924.jpg',
   p4ProductLifestyle: '/src/assets/images/p4_product_lifestyle_1797555339080.jpg',
   p5AppLifestyle: '/src/assets/images/p5_app_lifestyle_1797555337988.jpg',
+  p6KovaHero: '/src/assets/images/p6_kova_hero_1797595460770.jpg',
+  p6KovaCoat: '/src/assets/images/p6_kova_coat_1797595463513.jpg',
+  p6KovaBlazer: '/src/assets/images/p6_kova_blazer_1797595461101.jpg',
+  p6KovaKnit: '/src/assets/images/p6_kova_knit_1797595463629.jpg',
+  p6KovaShirt: '/src/assets/images/p6_kova_shirt_1797595462689.jpg',
+  p6KovaLookbook: '/src/assets/images/p6_kova_lookbook_1797595465443.jpg',
+  p7VeraHero: '/src/assets/images/p7_vera_hero_1797597542496.jpg',
+  p7VeraCraft: '/src/assets/images/p7_vera_craft_1797597541378.jpg',
+  p7VeraLounge: '/src/assets/images/p7_vera_lounge_1797597542118.jpg',
+  p7VeraDining: '/src/assets/images/p7_vera_dining_1797597539250.jpg',
+  p7VeraLighting: '/src/assets/images/p7_vera_lighting_1797597543449.jpg',
+  p7VeraShowroom: '/src/assets/images/p7_vera_showroom_1797597542459.jpg',
+  p7VeraCredenza: '/src/assets/images/p7_vera_credenza_1797597582853.jpg',
+  p7VeraSofa: '/src/assets/images/p7_vera_sofa_1797597582548.jpg',
 } as const;
 
 export const TEMPLATE_TIER_TABS: { id: 'all' | TemplateTier; label: string }[] = [
-  { id: 'all', label: 'Tất cả (12)' },
+  { id: 'all', label: 'Tất cả (14)' },
   { id: 'free', label: 'Miễn phí 0đ (3)' },
-  { id: 'pro', label: 'Pro 149k · Mở bán 50k (9)' },
+  { id: 'pro', label: 'Pro 149k · Mở bán 50k (11)' },
 ];
 
 export const TEMPLATE_GROUP_CHIPS: { id: 'all' | TemplateCategoryGroup; label: string }[] = [
@@ -2073,6 +2091,106 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
           'Tự động phân loại hóa đơn, nhắc hạn mức thông minh và tạo quỹ tiết kiệm linh hoạt ngay trên điện thoại.',
         ctaLabel: 'Tải App miễn phí',
         image: IMAGES.p5AppLifestyle,
+      },
+    ],
+    products: [],
+  },
+  {
+    id: 'flagship-luxury',
+    code: 'P6',
+    tier: 'pro',
+    categoryGroup: 'retail_wholesale',
+    layoutType: 'flagship_luxury',
+    badgePrice: 'Pro 149k/tháng · Mở bán 50k',
+    name: 'Flagship E-Commerce Thương Hiệu Lớn (KOVA WEAR)',
+    subtitle:
+      'Website bán hàng chuẩn thương hiệu quốc tế phong cách Editorial Luxury (Zara / COS / Aesop), đầy đủ Mega Menu, hover đổi ảnh, giỏ trượt, VietQR & tra cứu đơn.',
+    categoryId: 'fashion',
+    categoryLabel: 'Flagship Brand & Thời Trang Cao Cấp',
+    formIndustryValue: 'Thời trang bán lẻ',
+    storeBrandName: 'KOVA WEAR',
+    storeDomain: 'kovawear.webdepshop.vn',
+    storeTagline: 'Kiến Trúc Tối Giản Trong Từng Đường Cắt — Editorial Luxury 2026',
+    accentColor: '#111111',
+    brandTheme: {
+      promoBg: 'bg-[#111111]',
+      heroBg: 'from-neutral-50 via-white to-stone-100',
+      accentText: 'text-[#111111]',
+      primaryBtn: 'bg-[#111111] hover:bg-[#292929]',
+      softSurface: 'bg-[#F7F7F5] border-[#EAEAEA]',
+      badgePill: 'bg-[#F5F5F5] text-[#111111] border border-[#E5E5E5]',
+      flashSaleTitle: 'Miễn phí vận chuyển cho đơn từ 499.000đ · Đổi trả trong 30 ngày',
+      storeAddress: 'Flagship Store — 142 Đồng Khởi, Quận 1, TP.HCM',
+      storeHotline: '0343 758 848',
+    },
+    heroImage: IMAGES.p6KovaHero,
+    showcaseBanner: IMAGES.p6KovaHero,
+    rentalPriceLabel: '149.000đ / tháng',
+    features: [
+      'Phong cách Editorial Luxury tối giản chuẩn quốc tế, Mega Menu, Live Search & hover đổi góc ảnh + Thêm nhanh size',
+      'Đầy đủ Trang danh mục lọc đa tiêu chí, PDP zoom mượt + Bảng size + Accordion + Cross-sell & Sticky Mobile Bar',
+      'Giỏ hàng trượt ngang tính tiến độ Freeship, Voucher WELCOME10, Thanh toán 1 bước VietQR/COD & Tra cứu đơn lưu localStorage',
+    ],
+    storeCategories: ['Hàng mới về', 'Áo khoác', 'Blazer & Suit', 'Áo len & Sơ mi', 'Quần âu'],
+    heroSlides: [
+      {
+        id: 'p6-s1',
+        kicker: 'NEW COLLECTION 2026',
+        title: 'Kiến Trúc Tối Giản Trong Từng Đường Cắt',
+        subtitle:
+          'Tinh tuyển chất liệu len Cashmere Ý, Linen Bỉ và Poplin Nhật Bản cho tủ đồ tối giản bền vững.',
+        ctaLabel: 'Khám phá ngay',
+        image: IMAGES.p6KovaHero,
+      },
+    ],
+    products: [],
+  },
+  {
+    id: 'brand-showcase',
+    code: 'P7',
+    tier: 'pro',
+    categoryGroup: 'service_fb',
+    layoutType: 'brand_showcase',
+    badgePrice: 'Pro 149k/tháng · Mở bán 50k',
+    name: 'Brand Showcase & Lookbook Cao Cấp (VERA LIVING)',
+    subtitle:
+      'Website trưng bày sản phẩm & xây dựng uy tín thương hiệu chuẩn phòng triển lãm quốc tế (Aesop / Rolex / Poliform) — Không giỏ hàng, tối ưu đặt lịch Showroom & nhận báo giá.',
+    categoryId: 'service_fb',
+    categoryLabel: 'Brand Showcase & Nội Thất Kiến Trúc',
+    formIndustryValue: 'Dịch vụ / Spa / Đặt lịch',
+    storeBrandName: 'VERA LIVING',
+    storeDomain: 'veraliving.webdepshop.vn',
+    storeTagline: 'Kiến Trúc Tĩnh Tại Từ Đá Travertine & Gỗ Tự Nhiên — Flagship Lookbook 2026',
+    accentColor: '#A67C52',
+    brandTheme: {
+      promoBg: 'bg-[#141414]',
+      heroBg: 'from-[#F8F6F2] via-[#F4F0E8] to-[#EAE3D7]',
+      accentText: 'text-[#A67C52]',
+      primaryBtn: 'bg-[#141414] hover:bg-[#2B2825]',
+      softSurface: 'bg-[#F8F6F2] border-[#E6DFD3]',
+      badgePill: 'bg-[#F3EDE3] text-[#141414] border border-[#DDD3C2]',
+      flashSaleTitle: 'VERA LIVING — Flagship Gallery & Hồ Sơ Năng Lực Thương Hiệu 2026',
+      storeAddress: 'Flagship Gallery — 28 Xuân Thủy, Thảo Điền, TP.HCM',
+      storeHotline: '0343 758 848',
+    },
+    heroImage: IMAGES.p7VeraHero,
+    showcaseBanner: IMAGES.p7VeraHero,
+    rentalPriceLabel: '149.000đ / tháng',
+    features: [
+      'Chuẩn Gallery / Lookbook hạng sang: Hero toàn màn hình, Triết lý thương hiệu, Tab Chất liệu thủ công & Lightbox Dự án thực tế',
+      'Danh mục 9 sản phẩm lọc theo Bộ sưu tập / Dòng / Chất liệu, trang Chi tiết đổi Swatch vật liệu, Bảng thông số & Tải Brochure PDF',
+      'Thay Giỏ hàng bằng Ngăn kéo "Danh sách quan tâm" (localStorage), Đặt lịch Showroom theo thành phố & Gửi yêu cầu báo giá qua Zalo',
+    ],
+    storeCategories: ['Monolith Travertine', 'Atelier Walnut', 'Lumina Alabaster', 'Showroom'],
+    heroSlides: [
+      {
+        id: 'p7-s1',
+        kicker: 'FLAGSHIP LOOKBOOK 2026',
+        title: 'Kiến Tạo Sự Tĩnh Tại Trong Không Gian Sống',
+        subtitle:
+          'Tuyển tác nội thất kiến trúc từ đá Travertine Ý nguyên khối, gỗ Óc Chó Mỹ và đá xuyên sáng Alabaster.',
+        ctaLabel: 'Khám phá Bộ sưu tập',
+        image: IMAGES.p7VeraHero,
       },
     ],
     products: [],

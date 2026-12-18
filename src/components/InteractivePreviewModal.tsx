@@ -58,6 +58,8 @@ import { TeacherProPreview } from './preview/TeacherProPreview';
 import { SpaBookingPreview } from './preview/SpaBookingPreview';
 import { ProductLaunchPreview } from './preview/ProductLaunchPreview';
 import { AppShowcasePreview } from './preview/AppShowcasePreview';
+import { FlagshipLuxuryPreview } from './preview/FlagshipLuxuryPreview';
+import { BrandShowcasePreview } from './preview/BrandShowcasePreview';
 import { StoreHeroCarousel } from './preview/StoreHeroCarousel';
 import { getStoreVisualSystem } from './preview/storeVisualSystems';
 import { useAuth } from '../contexts/AuthContext';
@@ -778,7 +780,9 @@ export function InteractivePreviewModal({
             template.layoutType === 'teacher_pro' ||
             template.layoutType === 'booking' ||
             template.layoutType === 'product_launch' ||
-            template.layoutType === 'app_showcase'
+            template.layoutType === 'app_showcase' ||
+            template.layoutType === 'flagship_luxury' ||
+            template.layoutType === 'brand_showcase'
               ? 'bg-white text-slate-900'
               : visual.canvasBg
           } flex flex-col overflow-hidden transition-all duration-300 ${
@@ -810,7 +814,9 @@ export function InteractivePreviewModal({
           template.layoutType === 'teacher_pro' ||
           template.layoutType === 'booking' ||
           template.layoutType === 'product_launch' ||
-          template.layoutType === 'app_showcase' ? (
+          template.layoutType === 'app_showcase' ||
+          template.layoutType === 'flagship_luxury' ||
+          template.layoutType === 'brand_showcase' ? (
             <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto">
               {template.layoutType === 'portfolio' && (
                 <PortfolioPreview
@@ -873,6 +879,23 @@ export function InteractivePreviewModal({
               )}
               {template.layoutType === 'app_showcase' && (
                 <AppShowcasePreview
+                  template={template}
+                  isMobileView={isMobileUI}
+                  scrollContainerRef={scrollContainerRef}
+                  onShowToast={showToast}
+                />
+              )}
+              {template.layoutType === 'flagship_luxury' && (
+                <FlagshipLuxuryPreview
+                  template={template}
+                  isMobileView={isMobileUI}
+                  scrollContainerRef={scrollContainerRef}
+                  currentUserId={user?.id}
+                  onShowToast={showToast}
+                />
+              )}
+              {template.layoutType === 'brand_showcase' && (
+                <BrandShowcasePreview
                   template={template}
                   isMobileView={isMobileUI}
                   scrollContainerRef={scrollContainerRef}

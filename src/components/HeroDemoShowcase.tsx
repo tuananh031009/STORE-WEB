@@ -1251,5 +1251,181 @@ function renderFullDemoHero(template: StoreTemplate) {
         </div>
       );
     }
+
+    /* =========================================================================
+     * P6: FLAGSHIP LUXURY — EDITORIAL MINIMALIST FLAGSHIP STORE (KOVA WEAR)
+     * ========================================================================= */
+    case 'flagship-luxury': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-white text-[#111111]">
+          {/* Slim Announcement Strip */}
+          <div className="shrink-0 bg-[#111111] text-white text-[9px] sm:text-[10px] py-1 px-4 text-center tracking-wider">
+            Miễn phí vận chuyển cho đơn từ 499.000đ · Đổi trả trong 30 ngày
+          </div>
+
+          {/* Minimalist Editorial Header */}
+          <div className="shrink-0 h-10 sm:h-12 px-4 sm:px-8 bg-white border-b border-[#EAEAEA] flex items-center justify-between gap-4">
+            <span className="text-xs sm:text-base font-bold tracking-[0.22em] uppercase text-[#111111]">
+              KOVA WEAR
+            </span>
+            <div className="hidden md:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.12em] text-[#555555]">
+              <span className="text-[#111111] border-b border-[#111111] pb-0.5">Hàng mới về</span>
+              <span>Bộ sưu tập</span>
+              <span>Bán chạy</span>
+              <span>Tra cứu đơn</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#111111]">
+              <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <span className="tabular-nums">Giỏ (2)</span>
+            </span>
+          </div>
+
+          {/* Full-Bleed Architectural Campaign Hero + 2 Editorial Lookbook Cards */}
+          <div className="relative flex-1 min-h-0 bg-[#111111] overflow-hidden">
+            <SafeImage
+              src={IMAGES.p6KovaHero}
+              alt="KOVA WEAR New Collection 2026"
+              className="w-full h-full object-cover object-[center_22%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/32 to-black/15" />
+
+            <div className="absolute inset-0 p-5 sm:p-8 lg:p-10 flex items-end justify-between gap-6">
+              {/* Strictly 3 Editorial Hero Elements */}
+              <div className="max-w-lg space-y-2 sm:space-y-3 text-white">
+                <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.24em] text-white/85">
+                  NEW COLLECTION 2026
+                </p>
+                <h3 className="font-holiday-serif text-2xl sm:text-4xl lg:text-[2.55rem] font-normal leading-[1.1] text-white">
+                  Kiến Trúc Tối Giản Trong Từng Đường Cắt
+                </h3>
+                <div className="pt-1">
+                  <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em]">
+                    <span>Khám phá ngay</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+
+              {/* 2 Crisp 3:4 Editorial Cards on Right (Desktop) */}
+              <div className="hidden lg:grid grid-cols-2 gap-3 shrink-0 w-[300px]">
+                {[
+                  { img: IMAGES.p6KovaCoat, title: 'Măng Tô Cashmere', price: '2.890.000đ' },
+                  { img: IMAGES.p6KovaBlazer, title: 'Blazer Linen Ý', price: '1.950.000đ' },
+                ].map((card) => (
+                  <div key={card.title} className="bg-white/95 backdrop-blur-sm p-2 shadow-xl">
+                    <div className="aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
+                      <SafeImage
+                        src={card.img}
+                        alt={card.title}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px] font-medium text-[#111111] truncate">
+                      {card.title}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#555555] tabular-nums">
+                      {card.price}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+     * P7: BRAND SHOWCASE — LUXURY ARCHITECTURAL LOOKBOOK (VERA LIVING — NO CART)
+     * ========================================================================= */
+    case 'brand-showcase': {
+      return (
+        <div className="flex-1 min-h-0 flex flex-col bg-[#F8F6F2] text-[#141414]">
+          {/* Minimalist Gallery Header (No Cart, Inquiry List + Consultation CTA) */}
+          <div className="shrink-0 h-11 sm:h-12 px-4 sm:px-8 bg-[#F8F6F2] border-b border-[#E5DED3] flex items-center justify-between gap-4">
+            <div className="flex items-baseline gap-2">
+              <span className="font-holiday-serif text-xs sm:text-base tracking-[0.2em] uppercase text-[#141414]">
+                VERA LIVING
+              </span>
+              <span className="hidden sm:inline text-[9px] uppercase tracking-[0.2em] text-[#A67C52]">
+                Atelier · Est. 2011
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-6 text-[10px] font-medium uppercase tracking-[0.16em] text-[#6E6E6E]">
+              <span className="text-[#141414] border-b border-[#A67C52] pb-0.5">Bộ sưu tập</span>
+              <span>Sản phẩm</span>
+              <span>Câu chuyện</span>
+              <span>Showroom</span>
+              <span>Tạp chí</span>
+            </div>
+            <div className="flex items-center gap-2.5 text-[10px] uppercase tracking-[0.16em] font-semibold">
+              <span className="hidden sm:inline text-[#6E6E6E]">VN / EN</span>
+              <span className="px-2.5 py-1 border border-[#141414] text-[#141414]">
+                Đặt lịch tư vấn
+              </span>
+            </div>
+          </div>
+
+          {/* Cinematic Full-Bleed Architectural Living Room + Curated Material Lookbook Cards */}
+          <div className="relative flex-1 min-h-0 bg-[#141414] overflow-hidden">
+            <SafeImage
+              src={IMAGES.p7VeraHero}
+              alt="VERA LIVING Architectural Showcase 2026"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/82 via-[#141414]/38 to-[#141414]/15" />
+
+            <div className="absolute inset-0 p-5 sm:p-8 lg:p-10 flex items-end justify-between gap-6">
+              <div className="max-w-lg space-y-2.5 sm:space-y-3 text-[#F8F6F2]">
+                <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.26em] text-[#E6C9A2]">
+                  FLAGSHIP LOOKBOOK 2026 · BRAND SHOWCASE
+                </p>
+                <h3 className="font-holiday-serif text-2xl sm:text-4xl lg:text-[2.45rem] font-normal leading-[1.12] text-[#F8F6F2]">
+                  Sự Tĩnh Tại Từ Đá Travertine &amp; Gỗ Nguyên Bản
+                </h3>
+                <p className="text-[11px] sm:text-xs text-[#F8F6F2]/80 max-w-md hidden sm:block">
+                  Website trưng bày thương hiệu chuẩn Gallery — Không giỏ hàng, tối ưu đặt lịch Showroom &amp; nhận báo giá dự án.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <span className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-[#F8F6F2] text-[#141414] text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em]">
+                    <span>Khám phá Bộ sưu tập</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 border border-white/50 text-[#F8F6F2] text-[10px] uppercase tracking-[0.16em] font-semibold">
+                    <CalendarCheck2 className="w-3.5 h-3.5 text-[#E6C9A2]" />
+                    <span>Đặt lịch Showroom</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* 2 Curated Architectural Piece Cards (NO Prices — Spec & Collection Only) */}
+              <div className="hidden lg:grid grid-cols-2 gap-3 shrink-0 w-[305px]">
+                {[
+                  { img: IMAGES.p7VeraDining, code: 'VL-01 · MONOLITH', title: 'Bàn Ăn Sola Travertine' },
+                  { img: IMAGES.p7VeraLounge, code: 'VL-02 · ATELIER', title: 'Ghế Thư Giãn Aura' },
+                ].map((card) => (
+                  <div key={card.code} className="bg-[#F8F6F2]/95 backdrop-blur-sm p-2 shadow-xl border border-[#E5DED3]">
+                    <div className="aspect-[3/3.8] overflow-hidden bg-[#EFEBE4]">
+                      <SafeImage
+                        src={card.img}
+                        alt={card.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[9px] uppercase tracking-[0.16em] text-[#A67C52] font-semibold truncate">
+                      {card.code}
+                    </p>
+                    <p className="font-holiday-serif text-[11px] text-[#141414] truncate">
+                      {card.title}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
   }
 }
+

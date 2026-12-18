@@ -53,10 +53,10 @@ export function TemplateShowcase({
         <ScrollReveal>
           <SectionHeader
             index="01"
-            label="Kho 12 mẫu đa ngành · Chạy thử 100%"
+            label="Kho 14 mẫu đa ngành · Chạy thử 100%"
             title={
               <>
-                Kho 12 mẫu website chạy thật —{' '}
+                Kho 14 mẫu website chạy thật —{' '}
                 <span className="holiday-text-gradient font-holiday-serif italic">
                   Có sẵn bản Miễn phí 0đ &amp; Gói Pro 149k (Mở bán chỉ 50k)
                 </span>
@@ -160,7 +160,7 @@ export function TemplateShowcase({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span>9 mẫu Pro mở bán 50k</span>
+                  <span>10 mẫu Pro mở bán 50k</span>
                 </span>
               </div>
             </div>

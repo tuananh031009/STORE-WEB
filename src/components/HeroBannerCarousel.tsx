@@ -32,6 +32,7 @@ import { SafeImage } from './SafeImage';
 import { HeroDemoShowcase } from './HeroDemoShowcase';
 import { Magnetic, StoreBrandLogoMark } from './MagneticLogoItem';
 import { CONTACT_CHANNELS } from './FloatingZaloButton';
+import { ChristmasTreePet } from './ChristmasTreePet';
 
 interface HeroBannerCarouselProps {
   onOpenPreview: (template: StoreTemplate) => void;
@@ -49,7 +50,7 @@ interface HeroBannerCarouselProps {
 const KEY_METRICS = [
   { value: '0đ bắt đầu', label: '3 mẫu miễn phí trải nghiệm thực tế ngay' },
   { value: '50.000đ', label: 'Ưu đãi tháng đầu gói Pro (10 suất)' },
-  { value: '12 mẫu', label: 'Đa ngành: Bán hàng, Sản phẩm, App, Spa, F&B' },
+  { value: '14 mẫu', label: 'Đa ngành: Brand Showcase, Flagship, Sản phẩm, App, Spa' },
   { value: '0343 758 848', label: 'Zalo hỗ trợ thuê web & tạo web riêng 1:1' },
 ];
 
@@ -66,10 +67,14 @@ const SLIDE_GLOW_RINGS: Record<StoreTemplate['id'], string> = {
   'food-order': 'from-green-800 via-[#D4A03E] to-[#991B1B]',
   'product-launch': 'from-sky-500 via-cyan-400 to-emerald-500',
   'app-showcase': 'from-blue-600 via-cyan-400 to-orange-400',
+  'flagship-luxury': 'from-[#111111] via-[#9A7B4F] to-[#24342B]',
+  'brand-showcase': 'from-[#1B3B2B] via-[#A67C52] to-[#141414]',
 };
 
-// Order hero carousel with flagship bright showcases & Pro stores first, then Service/Edu & Free templates
+// Order hero carousel with Brand Showcase & Flagship Luxury first, then Pro stores & Free templates
 const HERO_CAROUSEL_ORDER: StoreTemplate['id'][] = [
+  'brand-showcase',
+  'flagship-luxury',
   'product-launch',
   'app-showcase',
   'wholesale-fashion',
@@ -269,7 +274,7 @@ export function HeroBannerCarousel({
 
             <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.75] max-w-xl">
               Web Store chuyên <strong className="text-[#141A17] font-semibold">cho thuê website trọn gói</strong> và{' '}
-              <strong className="text-[#141A17] font-semibold">thiết kế tạo web riêng theo thương hiệu</strong> cho cửa hàng, shop online hoặc doanh nghiệp của bạn. Trải nghiệm ngay 3 mẫu miễn phí 0đ và trọn bộ 12 mẫu đa ngành có sẵn giỏ hàng, đặt lịch &amp; VietQR tự động.
+              <strong className="text-[#141A17] font-semibold">thiết kế tạo web riêng theo thương hiệu</strong> cho cửa hàng, shop online hoặc doanh nghiệp của bạn. Trải nghiệm ngay 3 mẫu miễn phí 0đ và trọn bộ 14 mẫu đa ngành có sẵn giỏ hàng, trưng bày thương hiệu, đặt lịch &amp; VietQR tự động.
             </p>
 
             {/* Prominent Direct Zalo Contact Strip */}
@@ -340,11 +345,16 @@ export function HeroBannerCarousel({
             </div>
           </div>
 
-          {/* Primary Register CTA (Holiday Velvet Crimson) + Secondary Demo Showcase CTA */}
+          {/* Desktop Interactive Pet + Primary Register CTA & Secondary Demo Showcase CTA */}
           <div
             className="flex flex-col sm:items-end gap-2.5 sm:gap-3.5 shrink-0 animate-hero-rise"
             style={{ animationDelay: '100ms' }}
           >
+            {/* Interactive Cartoon Christmas Tree Pet — Strictly PC / Laptop Only */}
+            <div className="hidden lg:flex w-full justify-center">
+              <ChristmasTreePet />
+            </div>
+
             <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3">
               <button
                 type="button"
