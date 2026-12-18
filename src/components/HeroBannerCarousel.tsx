@@ -17,6 +17,9 @@ import {
   ShoppingBag,
   UserPlus,
   Snowflake,
+  Phone,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 import {
   formatVND,
@@ -28,6 +31,7 @@ import {
 import { SafeImage } from './SafeImage';
 import { HeroDemoShowcase } from './HeroDemoShowcase';
 import { Magnetic, StoreBrandLogoMark } from './MagneticLogoItem';
+import { CONTACT_CHANNELS } from './FloatingZaloButton';
 
 interface HeroBannerCarouselProps {
   onOpenPreview: (template: StoreTemplate) => void;
@@ -46,7 +50,7 @@ const KEY_METRICS = [
   { value: '0đ bắt đầu', label: '3 mẫu miễn phí trải nghiệm thực tế ngay' },
   { value: '50.000đ', label: 'Ưu đãi tháng đầu gói Pro (10 suất)' },
   { value: '12 mẫu', label: 'Đa ngành: Bán hàng, Sản phẩm, App, Spa, F&B' },
-  { value: 'Hỗ trợ 1:1', label: 'Kỹ thuật trực tiếp qua Zalo trong ngày' },
+  { value: '0343 758 848', label: 'Zalo hỗ trợ thuê web & tạo web riêng 1:1' },
 ];
 
 const SLIDE_GLOW_RINGS: Record<StoreTemplate['id'], string> = {
@@ -110,12 +114,21 @@ export function HeroBannerCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [sampleFilter, setSampleFilter] = useState<SampleFilter>('all');
+  const [copiedZalo, setCopiedZalo] = useState(false);
   const [bannerGlow, setBannerGlow] = useState<{ x: number; y: number; active: boolean }>({
     x: 50,
     y: 50,
     active: false,
   });
   const touchStartX = useRef<number | null>(null);
+
+  const handleCopyZalo = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(CONTACT_CHANNELS.phoneRaw).catch(() => {});
+    }
+    setCopiedZalo(true);
+    window.setTimeout(() => setCopiedZalo(false), 2000);
+  };
 
   const total = HERO_TEMPLATES.length;
   const activeTemplate = HERO_TEMPLATES[activeIndex] ?? HERO_TEMPLATES[0];
@@ -181,7 +194,7 @@ export function HeroBannerCarousel({
 
   return (
     <section
-      aria-label="Web Store — Website bán hàng chuẩn Brand lớn, bắt đầu dùng thử 0đ và gói Pro 149k/tháng"
+      aria-label="Web Store — Dịch vụ cho thuê website và tạo web riêng cho cửa hàng, doanh nghiệp. Liên hệ Zalo 0343 758 848"
       className="relative overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => {
@@ -246,19 +259,85 @@ export function HeroBannerCarousel({
 
         {/* Hero Header — Staggered Immediate Entrance */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-10 mb-5 sm:mb-12">
-          <div className="max-w-2xl space-y-2.5 sm:space-y-5 animate-hero-rise">
-            <h1 className="text-[1.45rem] sm:text-[clamp(2.15rem,3.6vw,3.15rem)] font-bold tracking-[-0.015em] leading-[1.24] text-[#141A17] text-balance">
-              Website bán hàng chuẩn Brand lớn —{' '}
+          <div className="max-w-2xl space-y-3 sm:space-y-4 animate-hero-rise">
+            <h1 className="text-[1.4rem] sm:text-[clamp(2.05rem,3.4vw,3rem)] font-bold tracking-[-0.015em] leading-[1.24] text-[#141A17] text-balance">
+              Cho thuê web &amp; tạo website riêng cho cửa hàng, doanh nghiệp —{' '}
               <span className="font-holiday-serif italic holiday-text-gradient block sm:inline mt-0.5 sm:mt-0 font-bold">
-                Bắt đầu miễn phí 0đ, nâng cấp linh hoạt từ 149k/tháng.
+                Dùng thử 0đ, gói Pro từ 149k/tháng.
               </span>
             </h1>
 
-            <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.78] max-w-xl">
-              Ngừng mất 8–12% phí sàn và mất khách vì gửi ảnh rời rạc. Trải nghiệm ngay 3 mẫu miễn
-              phí 0đ — nâng cấp gói Pro mở khóa trọn bộ 12 mẫu đa ngành: bán hàng, giới thiệu sản
-              phẩm, ứng dụng, đặt lịch &amp; VietQR tự động.
+            <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.75] max-w-xl">
+              Web Store chuyên <strong className="text-[#141A17] font-semibold">cho thuê website trọn gói</strong> và{' '}
+              <strong className="text-[#141A17] font-semibold">thiết kế tạo web riêng theo thương hiệu</strong> cho cửa hàng, shop online hoặc doanh nghiệp của bạn. Trải nghiệm ngay 3 mẫu miễn phí 0đ và trọn bộ 12 mẫu đa ngành có sẵn giỏ hàng, đặt lịch &amp; VietQR tự động.
             </p>
+
+            {/* Prominent Direct Zalo Contact Strip */}
+            <div className="rounded-xl sm:rounded-2xl bg-white/95 border border-[#0068FF]/25 shadow-[0_10px_28px_-14px_rgba(0,104,255,0.28)] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 max-w-xl">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0068FF] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                  <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5" aria-hidden="true">
+                    <path
+                      d="M6.5 7.5H17.2L6.8 16.5H17.5"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-semibold text-[#4A5550] leading-tight">
+                    Liên hệ Zalo trực tiếp (Tư vấn thuê &amp; tạo web riêng):
+                  </p>
+                  <a
+                    href={CONTACT_CHANNELS.zaloUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-base sm:text-xl font-extrabold font-mono tabular-nums tracking-tight text-[#0055D4] hover:text-[#003FA3] leading-snug"
+                  >
+                    <span>{CONTACT_CHANNELS.phoneDisplay}</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a
+                  href={CONTACT_CHANNELS.zaloUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0068FF] hover:bg-[#0052CC] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                >
+                  <span>Nhắn Zalo</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyZalo}
+                  className="min-h-[36px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F6FF] hover:bg-[#E1EEFF] border border-[#0068FF]/20 text-[#0055D4] text-xs font-bold transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  {copiedZalo ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span className="text-emerald-700">Đã chép</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 shrink-0" />
+                      <span>Chép số</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={`tel:${CONTACT_CHANNELS.phoneRaw}`}
+                  aria-label={`Gọi điện ${CONTACT_CHANNELS.phoneDisplay}`}
+                  title={`Gọi ngay ${CONTACT_CHANNELS.phoneDisplay}`}
+                  className="hidden sm:inline-flex w-9 h-9 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-emerald-200 text-emerald-800 items-center justify-center transition-colors shrink-0"
+                >
+                  <Phone className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Primary Register CTA (Holiday Velvet Crimson) + Secondary Demo Showcase CTA */}
