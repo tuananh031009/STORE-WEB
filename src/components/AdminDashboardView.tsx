@@ -831,7 +831,9 @@ export function AdminDashboardView({ onBackHome, onOpenAuth }: AdminDashboardVie
                         >
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#991B1B] to-[#0F291E] text-[#FDE68A] font-bold text-xs inline-flex items-center justify-center uppercase shrink-0 overflow-hidden border border-[#E5DDD2]">
+                              <span
+                                className={`w-9 h-9 rounded-xl bg-gradient-to-br ${info.accentGradient} text-[#FDE68A] font-bold text-xs inline-flex items-center justify-center uppercase shrink-0 overflow-hidden ${info.avatarFrameClass}`}
+                              >
                                 {acc.avatar_url ? (
                                   <img
                                     src={acc.avatar_url}
@@ -890,11 +892,11 @@ export function AdminDashboardView({ onBackHome, onOpenAuth }: AdminDashboardVie
                                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
                                       selected
                                         ? tierOption === 'ssvip'
-                                          ? 'bg-[#0F291E] text-[#FDE68A] shadow-2xs'
+                                          ? 'bg-gradient-to-r from-[#09090B] via-[#261D0B] to-[#09090B] text-[#FDE68A] border border-[#D4A03E] shadow-2xs'
                                           : tierOption === 'svip'
-                                            ? 'bg-amber-600 text-white shadow-2xs'
+                                            ? 'bg-[#09090B] text-white border border-zinc-700 shadow-2xs'
                                             : tierOption === 'pro'
-                                              ? 'bg-[#991B1B] text-white shadow-2xs'
+                                              ? 'bg-[#DC2626] text-white shadow-2xs'
                                               : 'bg-emerald-700 text-white shadow-2xs'
                                         : 'text-[#4A5550] hover:bg-white hover:text-[#141A17]'
                                     }`}

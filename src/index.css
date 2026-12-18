@@ -554,6 +554,100 @@
   animation: profileLedHalo 3.6s ease-in-out infinite;
 }
 
+/* =========================================================================
+   MEMBERSHIP TIER LUXURY FRAMES (PRO: Crimson Red, SVIP: Jet Black, SSVIP: Black & Gold)
+   ========================================================================= */
+@keyframes ssvipGoldSheen {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.tier-frame-free {
+  background: linear-gradient(135deg, #e5ddd2 0%, #d5cbc0 100%);
+  box-shadow: 0 18px 46px -28px rgba(15, 41, 30, 0.18);
+}
+
+/* PRO: Rich Crimson Red Frame */
+.tier-frame-pro {
+  background: linear-gradient(
+    135deg,
+    #ef4444 0%,
+    #b91c1c 38%,
+    #7f1d1d 70%,
+    #dc2626 100%
+  );
+  box-shadow:
+    0 24px 60px -26px rgba(185, 28, 28, 0.45),
+    0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+
+/* SVIP: Sleek Jet-Black Obsidian Frame */
+.tier-frame-svip {
+  background: linear-gradient(
+    135deg,
+    #050507 0%,
+    #27272a 26%,
+    #09090b 52%,
+    #3f3f46 78%,
+    #050507 100%
+  );
+  box-shadow:
+    0 28px 66px -24px rgba(5, 5, 7, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* SSVIP: Luxury Obsidian Black + Brushed Gold Frame */
+.tier-frame-ssvip {
+  background: linear-gradient(
+    130deg,
+    #070709 0%,
+    #b8860b 18%,
+    #fde68a 34%,
+    #111013 50%,
+    #d4a03e 72%,
+    #fef08a 86%,
+    #070709 100%
+  );
+  background-size: 230% 230%;
+  animation: ssvipGoldSheen 8.5s ease-in-out infinite;
+  box-shadow:
+    0 30px 72px -24px rgba(12, 10, 6, 0.68),
+    0 0 24px -6px rgba(212, 160, 62, 0.45);
+}
+
+/* Avatar Frame Rings */
+.tier-avatar-free {
+  box-shadow: 0 0 0 2px rgba(229, 221, 210, 0.95);
+}
+
+.tier-avatar-pro {
+  box-shadow:
+    0 0 0 2.5px #dc2626,
+    0 0 0 5px rgba(220, 38, 38, 0.18),
+    0 10px 24px -8px rgba(185, 28, 28, 0.48);
+}
+
+.tier-avatar-svip {
+  box-shadow:
+    0 0 0 2.5px #09090b,
+    0 0 0 4.5px rgba(63, 63, 70, 0.35),
+    0 12px 26px -8px rgba(9, 9, 11, 0.58);
+}
+
+.tier-avatar-ssvip {
+  box-shadow:
+    0 0 0 2.5px #d4a03e,
+    0 0 0 5px #0b0b0d,
+    0 0 18px rgba(212, 160, 62, 0.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -565,6 +659,7 @@
   .holiday-text-gradient,
   .gemini-border-gradient,
   .holiday-border-gradient,
+  .tier-frame-ssvip,
   .btn-shine::after,
   .pet-breathe,
   .pet-jump,

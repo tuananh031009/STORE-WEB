@@ -198,25 +198,25 @@ export function PricingSection({
   );
 
   const tier1Card = (
-    <div className="h-full p-[2px] rounded-2xl holiday-border-gradient shadow-[0_24px_64px_-28px_rgba(153,27,27,0.34)]">
-      <div className="h-full rounded-[14px] bg-white p-5 sm:p-6 flex flex-col justify-between">
+    <div className="h-full p-[2.5px] rounded-2xl tier-frame-pro">
+      <div className="h-full rounded-[13.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-base sm:text-[17px] font-bold text-[#141A17] leading-snug">
               Hạng Pro (Tiêu Chuẩn)
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#FDE68A] bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
-              <Sparkles className="w-3 h-3" />
-              <span>Mở khóa P6 &amp; P7</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-gradient-to-r from-[#DC2626] to-[#991B1B] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 shadow-xs">
+              <Sparkles className="w-3 h-3 text-[#FDE68A]" />
+              <span>Khung Đỏ · Pro</span>
             </span>
           </div>
           <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
-            Mở khóa 2 mẫu Flagship P6 &amp; P7 + hệ thống bán hàng thực thụ.
+            Mở khóa 2 mẫu Flagship P6 &amp; P7 + khung viền Đỏ Ruby nổi bật.
           </p>
 
-          <div className="mt-4 pb-4 border-b border-[#EAE2D7]">
+          <div className="mt-4 pb-4 border-b border-red-100">
             <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
-              <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#991B1B]">
+              <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#B91C1C]">
                 {proPriceMeta.price}
               </span>
               <span className="text-xs sm:text-sm font-medium text-[#5C6661]">
@@ -231,7 +231,7 @@ export function PricingSection({
             </p>
 
             {/* Opening Promo Banner */}
-            <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF2F2] border border-[#991B1B]/25 text-[11px] font-semibold text-[#991B1B]">
+            <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-[11px] font-semibold text-[#B91C1C]">
               <Flame className="w-3.5 h-3.5 shrink-0 text-[#DC2626]" />
               <span>10 shop đầu chỉ 50.000đ tháng đầu</span>
             </div>
@@ -239,24 +239,24 @@ export function PricingSection({
 
           <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#2E3833]">
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
               <span>Mở khóa trọn bộ 14 mẫu gồm P6 (KOVA) &amp; P7 (VERA)</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
               <span>Kết nối tên miền riêng (Tặng .com gói 1 năm)</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
               <span>Lưu trữ sản phẩm &amp; đơn hàng tự động</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
               <span>Giỏ hàng, VietQR tự động &amp; chốt Zalo</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Đăng hàng &amp; đổi giá ngay trên điện thoại</span>
+              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Khung hồ sơ &amp; huy hiệu viền Đỏ Ruby riêng biệt</span>
             </li>
           </ul>
         </div>
@@ -271,7 +271,7 @@ export function PricingSection({
                   `Đăng ký Hạng Pro (Tiêu Chuẩn) — ${proPriceMeta.formSummary}`,
                 )
           }
-          className="btn-shine mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
+          className="btn-shine mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#991B1B] hover:from-[#B91C1C] hover:to-[#7F1D1D] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
         >
           <span>Nâng hạng Pro ngay</span>
           <ArrowRight className="w-4 h-4 shrink-0 text-[#FDE68A]" />
@@ -281,176 +281,180 @@ export function PricingSection({
   );
 
   const tier2Card = (
-    <div className="surface-card h-full rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base sm:text-[17px] font-bold text-[#141A17] leading-snug">
-            Hạng SVIP (Chuyên Ngành)
-          </h3>
-          <span className="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
-            Hạng SVIP
-          </span>
-        </div>
-        <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
-          Cho shop ra đơn đều cần tính năng sâu &amp; cài đặt A–Z.
-        </p>
-
-        <div className="mt-4 pb-4 border-b border-[#EAE2D7]">
-          <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
-            <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#141A17]">
-              {growthPriceMeta.price}
+    <div className="h-full p-[2.5px] rounded-2xl tier-frame-svip">
+      <div className="h-full rounded-[13.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-base sm:text-[17px] font-bold text-[#09090B] leading-snug">
+              Hạng SVIP (Chuyên Ngành)
+            </h3>
+            <span className="text-[10px] sm:text-[11px] font-bold text-white bg-[#09090B] border border-zinc-700 px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
+              Khung Đen · SVIP
             </span>
-            <span className="text-xs sm:text-sm font-medium text-[#5C6661]">
-              {growthPriceMeta.unit}
-            </span>
-            {growthPriceMeta.original && (
-              <span className="text-xs text-[#8A837A] line-through">
-                {growthPriceMeta.original}
-              </span>
-            )}
           </div>
-          <p className="mt-1 text-[11px] font-medium text-[#4A5550] tabular-nums">
-            {growthPriceMeta.note}
+          <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
+            Cho shop ra đơn đều — khung Đen Tuyền sang gọn &amp; cài đặt A–Z.
           </p>
+
+          <div className="mt-4 pb-4 border-b border-zinc-200">
+            <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
+              <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#09090B]">
+                {growthPriceMeta.price}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-[#52525B]">
+                {growthPriceMeta.unit}
+              </span>
+              {growthPriceMeta.original && (
+                <span className="text-xs text-[#8A837A] line-through">
+                  {growthPriceMeta.original}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-[11px] font-medium text-[#4A5550] tabular-nums">
+              {growthPriceMeta.note}
+            </p>
+          </div>
+
+          <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#27272A]">
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#09090B] shrink-0 mt-0.5" strokeWidth={2.5} />
+              <span>Mọi quyền lợi Pro (mở P6 &amp; P7) + giá sỉ bậc, IMEI</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#09090B] shrink-0 mt-0.5" strokeWidth={2.5} />
+              <span>Hạ tầng tối ưu &amp; sao lưu tự động 24/7</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#09090B] shrink-0 mt-0.5" strokeWidth={2.5} />
+              <span>Làm trọn gói A–Z &amp; nhập sẵn 20 sản phẩm</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#09090B] shrink-0 mt-0.5" strokeWidth={2.5} />
+              <span>Tặng tên miền .com (1 năm) / hỗ trợ 50% (6T)</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#09090B] shrink-0 mt-0.5" strokeWidth={2.5} />
+              <span>Khung hồ sơ &amp; huy hiệu Đen Tuyền Obsidian cao cấp</span>
+            </li>
+          </ul>
         </div>
 
-        <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#2E3833]">
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Mọi quyền lợi Pro (mở P6 &amp; P7) + giá sỉ bậc, IMEI</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Hạ tầng tối ưu &amp; sao lưu tự động 24/7</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Làm trọn gói A–Z &amp; nhập sẵn 20 sản phẩm</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Tặng tên miền .com (1 năm) / hỗ trợ 50% (6T)</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Xuất Excel dữ liệu &amp; ưu tiên hỗ trợ Zalo</span>
-          </li>
-        </ul>
+        <button
+          type="button"
+          onClick={() =>
+            onOpenPaymentUpgrade
+              ? onOpenPaymentUpgrade('svip', billingCycle, 'bank')
+              : onSelectPackage(
+                  'Gói SVIP (Chuyên Ngành · 249k/tháng)',
+                  `Đăng ký Hạng SVIP (Chuyên Ngành) — ${growthPriceMeta.formSummary}`,
+                )
+          }
+          className="mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#09090B] hover:bg-[#1C1C22] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-sm"
+        >
+          <span>Nâng hạng SVIP</span>
+          <ArrowRight className="w-4 h-4 shrink-0 text-zinc-300" />
+        </button>
       </div>
-
-      <button
-        type="button"
-        onClick={() =>
-          onOpenPaymentUpgrade
-            ? onOpenPaymentUpgrade('svip', billingCycle, 'bank')
-            : onSelectPackage(
-                'Gói SVIP (Chuyên Ngành · 249k/tháng)',
-                `Đăng ký Hạng SVIP (Chuyên Ngành) — ${growthPriceMeta.formSummary}`,
-              )
-        }
-        className="mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-      >
-        <span>Nâng hạng SVIP</span>
-        <ArrowRight className="w-4 h-4 shrink-0 text-[#FDE68A]" />
-      </button>
     </div>
   );
 
   const tier3Card = (
-    <div className="surface-card h-full rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base sm:text-[17px] font-bold text-[#141A17] leading-snug">
-            Hạng SSVIP (Doanh Nghiệp)
-          </h3>
-          <span className="text-[10px] sm:text-[11px] font-semibold text-[#FDE68A] bg-[#0F291E] border border-[#D4A03E] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
-            Hạng SSVIP · Từ 6 tháng
-          </span>
-        </div>
-        <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
-          Thiết kế theo nhận diện riêng, chịu tải lớn chạy Ads &amp; Live.
-        </p>
+    <div className="h-full p-[2.5px] rounded-2xl tier-frame-ssvip">
+      <div className="h-full rounded-[13.5px] bg-gradient-to-b from-[#0C0B09] via-[#13100A] to-[#09090B] text-white p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-base sm:text-[17px] font-bold text-[#FEF3C7] leading-snug">
+              Hạng SSVIP (Doanh Nghiệp)
+            </h3>
+            <span className="text-[10px] sm:text-[11px] font-bold text-[#09090B] bg-gradient-to-r from-[#FDE68A] via-[#D4A03E] to-[#F6D365] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 shadow-xs">
+              Gold · Đen SSVIP
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-zinc-300 leading-relaxed">
+            Thiết kế thương hiệu riêng — khung Đen Vàng Gold đẳng cấp &amp; chịu tải lớn.
+          </p>
 
-        <div className="mt-4 pb-4 border-b border-[#EAE2D7]">
-          {billingCycle === '1m' ? (
-            <div className="rounded-xl bg-[#FDF6E7] border border-[#E5C687] p-3 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
-                <CalendarClock className="w-4 h-4 text-[#991B1B] shrink-0" />
-                <span>Áp dụng từ chu kỳ 6 tháng</span>
+          <div className="mt-4 pb-4 border-b border-[#D4A03E]/25">
+            {billingCycle === '1m' ? (
+              <div className="rounded-xl bg-white/5 border border-[#D4A03E]/40 p-3 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#FDE68A]">
+                  <CalendarClock className="w-4 h-4 text-[#D4A03E] shrink-0" />
+                  <span>Áp dụng từ chu kỳ 6 tháng</span>
+                </div>
+                <p className="text-[11px] text-zinc-300">
+                  Từ <strong className="text-[#FDE68A] tabular-nums">2.390.000đ / 6 tháng</strong>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('6m')}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#FDE68A] underline underline-offset-2 cursor-pointer"
+                >
+                  <span>Xem gói 6 tháng</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <p className="text-[11px] text-[#5C4630]">
-                Từ <strong className="text-[#141A17] tabular-nums">2.390.000đ / 6 tháng</strong>
-              </p>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('6m')}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#991B1B] underline underline-offset-2 cursor-pointer"
-              >
-                <span>Xem gói 6 tháng</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
-                <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#141A17]">
-                  {enterprisePriceMeta.price}
-                </span>
-                <span className="text-xs sm:text-sm font-medium text-[#5C6661]">
-                  {enterprisePriceMeta.unit}
-                </span>
-                {enterprisePriceMeta.original && (
-                  <span className="text-xs text-[#8A837A] line-through">
-                    {enterprisePriceMeta.original}
+            ) : (
+              <>
+                <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
+                  <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight bg-gradient-to-r from-[#FEF3C7] via-[#FDE68A] to-[#D4A03E] bg-clip-text text-transparent">
+                    {enterprisePriceMeta.price}
                   </span>
-                )}
-              </div>
-              <p className="mt-1 text-[11px] font-medium text-[#4A5550] tabular-nums">
-                {enterprisePriceMeta.note}
-              </p>
-            </>
-          )}
+                  <span className="text-xs sm:text-sm font-medium text-zinc-400">
+                    {enterprisePriceMeta.unit}
+                  </span>
+                  {enterprisePriceMeta.original && (
+                    <span className="text-xs text-zinc-500 line-through">
+                      {enterprisePriceMeta.original}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[11px] font-medium text-zinc-400 tabular-nums">
+                  {enterprisePriceMeta.note}
+                </p>
+              </>
+            )}
+          </div>
+
+          <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-zinc-200">
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Tùy chỉnh giao diện riêng đến khi ưng ý</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Server chịu tải cao (Ads, Livestream, Flash Sale)</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Bao trọn tên miền riêng (.com / .vn) &amp; nhập 30 SP</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Kỹ thuật viên đồng hành 1:1 qua Zalo / Hotline</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Check className="w-4 h-4 text-[#FDE68A] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Khung hồ sơ &amp; huy hiệu Đen + Vàng Gold sang trọng</span>
+            </li>
+          </ul>
         </div>
 
-        <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#2E3833]">
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#B7791F] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Tùy chỉnh giao diện riêng đến khi ưng ý</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#B7791F] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Server chịu tải cao (Ads, Livestream, Flash Sale)</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#B7791F] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Bao trọn tên miền riêng (.com / .vn)</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#B7791F] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Nhập sẵn 30 sản phẩm &amp; tùy biến tính năng riêng</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="w-4 h-4 text-[#B7791F] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Kỹ thuật viên đồng hành 1:1 qua Zalo / Hotline</span>
-          </li>
-        </ul>
+        <button
+          type="button"
+          onClick={() =>
+            onOpenPaymentUpgrade
+              ? onOpenPaymentUpgrade('ssvip', billingCycle === '1m' ? '6m' : billingCycle, 'bank')
+              : onSelectPackage(
+                  'Gói SSVIP (Doanh Nghiệp · Từ 6 tháng)',
+                  `Tư vấn Hạng SSVIP (Doanh Nghiệp) — ${enterprisePriceMeta.formSummary}`,
+                )
+          }
+          className="btn-shine mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4A03E] via-[#FDE68A] to-[#C6922D] hover:brightness-105 text-[#09090B] text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-[0_10px_28px_-10px_rgba(212,160,62,0.55)]"
+        >
+          <span>Nâng hạng SSVIP</span>
+          <ArrowRight className="w-4 h-4 shrink-0 text-[#09090B]" />
+        </button>
       </div>
-
-      <button
-        type="button"
-        onClick={() =>
-          onOpenPaymentUpgrade
-            ? onOpenPaymentUpgrade('ssvip', billingCycle === '1m' ? '6m' : billingCycle, 'bank')
-            : onSelectPackage(
-                'Gói SSVIP (Doanh Nghiệp · Từ 6 tháng)',
-                `Tư vấn Hạng SSVIP (Doanh Nghiệp) — ${enterprisePriceMeta.formSummary}`,
-              )
-        }
-        className="mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FDF6E7] border border-[#D8CEBF] hover:border-[#CA9438] text-[#141A17] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-      >
-        <span>Nâng hạng SSVIP</span>
-        <ArrowRight className="w-4 h-4 shrink-0 text-[#991B1B]" />
-      </button>
     </div>
   );
 

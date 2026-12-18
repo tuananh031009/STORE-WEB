@@ -385,7 +385,9 @@ export function Navbar({
                       : 'bg-white hover:bg-[#F5EFE6] border-[#E5DDD2] text-[#141A17]'
                   }`}
                 >
-                  <span className="relative w-7 h-7 rounded-full bg-gradient-to-br from-[#991B1B] to-[#0F291E] text-[#FDE68A] text-[11px] font-bold inline-flex items-center justify-center uppercase shrink-0 overflow-hidden ring-1 ring-[#D4A03E]/50">
+                  <span
+                    className={`relative w-7 h-7 rounded-full bg-gradient-to-br ${tierInfo.accentGradient} text-[#FDE68A] text-[11px] font-bold inline-flex items-center justify-center uppercase shrink-0 overflow-hidden ${tierInfo.avatarFrameClass}`}
+                  >
                     {hasPhotoAvatar ? (
                       <img
                         src={avatarUrl as string}
@@ -417,7 +419,9 @@ export function Navbar({
                 {userMenuOpen && (
                   <div className="animate-panel-enter absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-[#E5DDD2] shadow-2xl p-2.5 z-50">
                     <div className="px-3 py-2.5 border-b border-[#F0E9DF] flex items-center gap-3">
-                      <span className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-[#991B1B] to-[#0F291E] text-[#FDE68A] text-sm font-extrabold inline-flex items-center justify-center uppercase shrink-0 overflow-hidden border border-[#E5DDD2]">
+                      <span
+                        className={`relative w-11 h-11 rounded-xl bg-gradient-to-br ${tierInfo.accentGradient} text-[#FDE68A] text-sm font-extrabold inline-flex items-center justify-center uppercase shrink-0 overflow-hidden ${tierInfo.avatarFrameClass}`}
+                      >
                         {hasPhotoAvatar ? (
                           <img
                             src={avatarUrl as string}

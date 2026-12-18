@@ -36,6 +36,10 @@ export interface TierMetaInfo {
   priceDisplay: string;
   badgeClass: string;
   accentGradient: string;
+  frameClass: string;
+  avatarFrameClass: string;
+  coverGradientClass: string;
+  frameLabel: string;
   description: string;
   perks: string[];
 }
@@ -52,6 +56,10 @@ export const TIER_META: Record<AccountTier, TierMetaInfo> = {
     priceDisplay: '0đ · Miễn phí',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     accentGradient: 'from-emerald-700 to-emerald-900',
+    frameClass: 'tier-frame-free',
+    avatarFrameClass: 'tier-avatar-free',
+    coverGradientClass: 'from-[#0C2219] via-[#133226] to-[#1D4031]',
+    frameLabel: 'Khung Tiêu Chuẩn',
     description: 'Trải nghiệm miễn phí 12 mẫu website đa ngành thực tế.',
     perks: [
       'Xem & chạy thử trọn bộ 12 mẫu website Miễn phí',
@@ -68,8 +76,12 @@ export const TIER_META: Record<AccountTier, TierMetaInfo> = {
     price6m: 790000,
     price1y: 1490000,
     priceDisplay: '149.000đ / tháng',
-    badgeClass: 'bg-[#FEF2F2] text-[#991B1B] border-[#991B1B]/30',
-    accentGradient: 'from-[#991B1B] to-[#7F1D1D]',
+    badgeClass: 'bg-[#FEF2F2] text-[#B91C1C] border-[#DC2626]/45',
+    accentGradient: 'from-[#DC2626] via-[#B91C1C] to-[#7F1D1D]',
+    frameClass: 'tier-frame-pro',
+    avatarFrameClass: 'tier-avatar-pro',
+    coverGradientClass: 'from-[#450A0A] via-[#7F1D1D] to-[#991B1B]',
+    frameLabel: 'Khung Đỏ Ruby · Pro',
     description: 'Mở khóa toàn bộ 14 mẫu gồm 2 mẫu Flagship P6 & P7 + VietQR.',
     perks: [
       'Mở khóa 2 mẫu Flagship cao cấp P6 (KOVA WEAR) & P7 (VERA LIVING)',
@@ -86,8 +98,12 @@ export const TIER_META: Record<AccountTier, TierMetaInfo> = {
     price6m: 1290000,
     price1y: 2390000,
     priceDisplay: '249.000đ / tháng',
-    badgeClass: 'bg-amber-50 text-amber-900 border-amber-300',
-    accentGradient: 'from-[#B7791F] to-[#854D0E]',
+    badgeClass: 'bg-[#09090B] text-white border-[#3F3F46]',
+    accentGradient: 'from-[#09090B] via-[#18181B] to-[#27272A]',
+    frameClass: 'tier-frame-svip',
+    avatarFrameClass: 'tier-avatar-svip',
+    coverGradientClass: 'from-[#050507] via-[#141417] to-[#09090B]',
+    frameLabel: 'Khung Đen Tuyền · SVIP',
     description: 'Dành cho shop ra đơn đều — làm trọn gói A–Z & tính năng chuyên sâu.',
     perks: [
       'Toàn bộ quyền lợi Hạng Pro (mở khóa P6 & P7)',
@@ -104,8 +120,12 @@ export const TIER_META: Record<AccountTier, TierMetaInfo> = {
     price6m: 2390000,
     price1y: 3990000,
     priceDisplay: '2.390.000đ / 6 tháng',
-    badgeClass: 'bg-[#0F291E] text-[#FDE68A] border-[#D4A03E]',
-    accentGradient: 'from-[#0F291E] via-[#1B4332] to-[#7C2D12]',
+    badgeClass: 'bg-gradient-to-r from-[#09090B] via-[#1C160A] to-[#09090B] text-[#FDE68A] border-[#D4A03E]',
+    accentGradient: 'from-[#09090B] via-[#2A1F0A] to-[#B8860B]',
+    frameClass: 'tier-frame-ssvip',
+    avatarFrameClass: 'tier-avatar-ssvip',
+    coverGradientClass: 'from-[#070709] via-[#1A1408] to-[#09090B]',
+    frameLabel: 'Khung Đen Vàng Gold · SSVIP',
     description: 'Đặc quyền Thương hiệu riêng — thiết kế theo yêu cầu & hỗ trợ 1:1.',
     perks: [
       'Toàn bộ quyền lợi Hạng SVIP + mở khóa mọi mẫu mới',

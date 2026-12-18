@@ -347,29 +347,60 @@ export function ProfilePageView({
         </div>
       </div>
 
-      {/* Professional Account Hero Cover Banner with Clean Christmas LED Garland */}
-      <div className="p-[1.5px] rounded-[24px] holiday-border-gradient shadow-[0_24px_60px_-28px_rgba(15,41,30,0.3)] mb-6 sm:mb-8">
-        <div className="rounded-[22.5px] overflow-hidden bg-white">
-          {/* Pine-to-Crimson Editorial Cover Header with Graceful LED Lights */}
-          <div className="relative bg-gradient-to-r from-[#0C2219] via-[#133226] to-[#451215] px-5 sm:px-8 pt-10 pb-14 sm:pt-12 sm:pb-16 text-white overflow-hidden">
+      {/* Professional Account Hero Cover Banner with Tier Luxury Frame + Christmas LED Garland */}
+      <div
+        className={`rounded-[24px] mb-6 sm:mb-8 transition-all duration-300 ${
+          accountTier === 'free' ? 'p-[1.5px] holiday-border-gradient shadow-[0_24px_60px_-28px_rgba(15,41,30,0.3)]' : `p-[2.5px] ${tierInfo.frameClass}`
+        }`}
+      >
+        <div className="rounded-[21.5px] overflow-hidden bg-white">
+          {/* Dynamic Tier Cover Header with Graceful LED Lights */}
+          <div
+            className={`relative bg-gradient-to-r ${tierInfo.coverGradientClass} px-5 sm:px-8 pt-10 pb-14 sm:pt-12 sm:pb-16 text-white overflow-hidden`}
+          >
             {/* Clean Christmas LED Garland draped along top edge */}
             <ChristmasLedGarland
               enabled={ledEnabled}
               className="absolute top-0 left-0 right-0 z-10"
             />
 
+            {accountTier === 'ssvip' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FDE68A]/80 to-transparent"
+              />
+            )}
+
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 right-8 w-64 h-64 rounded-full bg-[#D4A03E]/16 blur-3xl"
+              className={`pointer-events-none absolute -top-16 right-8 w-64 h-64 rounded-full blur-3xl ${
+                accountTier === 'ssvip'
+                  ? 'bg-[#D4A03E]/26'
+                  : accountTier === 'svip'
+                    ? 'bg-white/10'
+                    : accountTier === 'pro'
+                      ? 'bg-[#EF4444]/24'
+                      : 'bg-[#D4A03E]/16'
+              }`}
             />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FDE68A]">
-                  Trang cá nhân · Tài khoản Web Store · Mùa Giáng Sinh
+                <p
+                  className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                    accountTier === 'svip' ? 'text-zinc-300' : 'text-[#FDE68A]'
+                  }`}
+                >
+                  Trang cá nhân · {tierInfo.frameLabel} · Mùa Giáng Sinh
                 </p>
                 <h1 className="mt-1 text-xl sm:text-3xl font-bold tracking-tight">
                   Xin chào,{' '}
-                  <span className="font-holiday-serif italic text-[#FDE68A]">{displayName}</span>
+                  <span
+                    className={`font-holiday-serif italic ${
+                      accountTier === 'svip' ? 'text-white' : 'text-[#FDE68A]'
+                    }`}
+                  >
+                    {displayName}
+                  </span>
                 </h1>
               </div>
 
@@ -398,12 +429,10 @@ export function ProfilePageView({
           <div className="px-5 sm:px-8 pb-6 -mt-10 sm:-mt-12 relative z-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex items-end gap-4 min-w-0">
-                {/* Large Persistent Avatar Photo with Subtle Holiday Gold Ring */}
+                {/* Large Persistent Avatar Photo with Signature Tier Frame */}
                 <div className="relative shrink-0">
                   <div
-                    className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#0F291E] flex items-center justify-center ${
-                      ledEnabled ? 'ring-2 ring-[#D4A03E]/65' : ''
-                    }`}
+                    className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white overflow-hidden bg-gradient-to-br ${tierInfo.accentGradient} flex items-center justify-center transition-shadow ${tierInfo.avatarFrameClass}`}
                   >
                     {showPhotoAvatar ? (
                       <img
@@ -544,57 +573,107 @@ export function ProfilePageView({
             })}
           </nav>
 
-          {/* Compact Quick Stats + Membership Tier Card */}
-          <div className="rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">
-                Hạng thành viên
-              </p>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold ${tierInfo.badgeClass}`}
-              >
-                <Crown className="w-3 h-3" />
-                <span>{tierInfo.shortLabel}</span>
-              </span>
-            </div>
-
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[#5C6661]">Quyền truy cập</span>
-                <span className="font-bold text-[#141A17]">
-                  {canAccessPro ? '14/14 mẫu (Mở P6 & P7)' : '12 mẫu Miễn phí'}
+          {/* Compact Quick Stats + Signature Framed Membership Tier Card */}
+          <div className={`p-[2px] rounded-[18px] ${tierInfo.frameClass}`}>
+            <div
+              className={`rounded-[16px] p-4 space-y-3 ${
+                accountTier === 'ssvip'
+                  ? 'bg-gradient-to-b from-[#0E0D0B] to-[#17130A] text-white'
+                  : 'bg-[#FCF9F4] text-[#141A17]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    accountTier === 'ssvip'
+                      ? 'text-[#FDE68A]'
+                      : accountTier === 'svip'
+                        ? 'text-[#09090B]'
+                        : 'text-[#991B1B]'
+                  }`}
+                >
+                  Hạng thành viên
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold ${tierInfo.badgeClass}`}
+                >
+                  <Crown className="w-3 h-3" />
+                  <span>{tierInfo.shortLabel}</span>
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#5C6661]">Sản phẩm đã đăng</span>
-                <span className="font-bold text-[#141A17] tabular-nums">{productsCount}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#5C6661]">Đơn hàng của tôi</span>
-                <span className="font-bold text-[#141A17] tabular-nums">{myOrders.length}</span>
-              </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                onOpenPaymentUpgrade(
-                  accountTier === 'pro' ? 'svip' : accountTier === 'svip' ? 'ssvip' : 'pro',
-                )
-              }
-              className="btn-shine w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white py-2.5 px-3 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
-              <span>
-                {accountTier === 'ssvip'
-                  ? 'Gia hạn gói SSVIP'
-                  : accountTier === 'svip'
-                    ? 'Nâng lên SSVIP'
-                    : accountTier === 'pro'
-                      ? 'Nâng lên SVIP / SSVIP'
-                      : 'Nâng hạng Pro / SVIP / SSVIP'}
-              </span>
-            </button>
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className={accountTier === 'ssvip' ? 'text-zinc-400' : 'text-[#5C6661]'}>
+                    Khung hiển thị
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      accountTier === 'ssvip'
+                        ? 'text-[#FDE68A]'
+                        : accountTier === 'svip'
+                          ? 'text-[#09090B]'
+                          : accountTier === 'pro'
+                            ? 'text-[#B91C1C]'
+                            : 'text-[#141A17]'
+                    }`}
+                  >
+                    {tierInfo.frameLabel}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className={accountTier === 'ssvip' ? 'text-zinc-400' : 'text-[#5C6661]'}>
+                    Quyền truy cập
+                  </span>
+                  <span className="font-bold">
+                    {canAccessPro ? '14/14 mẫu (Mở P6 & P7)' : '12 mẫu Miễn phí'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className={accountTier === 'ssvip' ? 'text-zinc-400' : 'text-[#5C6661]'}>
+                    Sản phẩm đã đăng
+                  </span>
+                  <span className="font-bold tabular-nums">{productsCount}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className={accountTier === 'ssvip' ? 'text-zinc-400' : 'text-[#5C6661]'}>
+                    Đơn hàng của tôi
+                  </span>
+                  <span className="font-bold tabular-nums">{myOrders.length}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenPaymentUpgrade(
+                    accountTier === 'pro' ? 'svip' : accountTier === 'svip' ? 'ssvip' : 'pro',
+                  )
+                }
+                className={`btn-shine w-full inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-bold transition-colors cursor-pointer ${
+                  accountTier === 'ssvip'
+                    ? 'bg-gradient-to-r from-[#D4A03E] via-[#FDE68A] to-[#C6922D] text-[#09090B] hover:brightness-105'
+                    : accountTier === 'svip'
+                      ? 'bg-[#09090B] hover:bg-[#1C1C21] text-white border border-zinc-700'
+                      : 'bg-[#B91C1C] hover:bg-[#991B1B] text-white'
+                }`}
+              >
+                <Sparkles
+                  className={`w-3.5 h-3.5 ${
+                    accountTier === 'ssvip' ? 'text-[#09090B]' : 'text-[#FDE68A]'
+                  }`}
+                />
+                <span>
+                  {accountTier === 'ssvip'
+                    ? 'Gia hạn gói SSVIP'
+                    : accountTier === 'svip'
+                      ? 'Nâng lên SSVIP'
+                      : accountTier === 'pro'
+                        ? 'Nâng lên SVIP / SSVIP'
+                        : 'Nâng hạng Pro / SVIP / SSVIP'}
+                </span>
+              </button>
+            </div>
           </div>
         </aside>
 
