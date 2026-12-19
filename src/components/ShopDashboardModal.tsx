@@ -677,7 +677,7 @@ export function ShopDashboardModal({
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-white border border-[#E5DDD2] shadow-xs overflow-hidden inline-flex items-center justify-center shrink-0 p-1">
                   <img
-                    src="/assets/aistudio/image_cd024d32.png"
+                    src="/assets/aistudio/image_528cc722.png"
                     alt="Logo Web Store"
                     className="w-full h-full object-contain"
                   />

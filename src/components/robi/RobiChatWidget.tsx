@@ -465,27 +465,43 @@ export function RobiChatWidget({
       setIsLoading(true);
 
       try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            pageContext,
-            messages: nextHistory
-              .slice(-12)
-              .map((m) => ({ role: m.role, content: m.content.slice(0, 600) })),
-          }),
-        });
+        const apiMessages = nextHistory
+          .filter((m) => m.id !== 'welcome')
+          .slice(-12)
+          .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
 
-        const data = (await response.json().catch(() => ({}))) as {
-          reply?: string;
-          error?: string;
-        };
+        const callChatApi = async () =>
+          fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pageContext,
+              messages: apiMessages,
+            }),
+          });
+
+        let response = await callChatApi();
+        // Automatic 1-time retry on transient 5xx hiccups
+        if (response.status >= 500 && response.status < 600) {
+          await new Promise((r) => window.setTimeout(r, 650));
+          response = await callChatApi();
+        }
+
+        const contentType = response.headers.get('content-type') || '';
+        const data = contentType.includes('application/json')
+          ? ((await response.json().catch(() => ({}))) as {
+              reply?: string;
+              error?: string;
+            })
+          : {};
 
         const replyText =
           typeof data.reply === 'string' && data.reply.trim()
             ? data.reply.trim()
             : data.error ||
-              'Mạng bên mình vừa khựng nhẹ xíu á 😅 Bạn thử gửi lại câu vừa rồi giúp Robi nha!';
+              (response.status === 404
+                ? 'API trò chuyện của Robi chưa được bật trên máy chủ triển khai (404). Bạn hãy deploy lại kèm thư mục /api và cấu hình GEMINI_API_KEY nhé!'
+                : 'Kết nối AI vừa bị gián đoạn xíu á 😅 Bạn thử gửi lại giúp Robi hoặc nhắn Zalo trực tiếp nha!');
 
         const attachments = response.ok ? inferRichAttachments(trimmed) : {};
 
@@ -505,7 +521,7 @@ export function RobiChatWidget({
             id: `a-err-${Date.now()}`,
             role: 'assistant',
             content:
-              'Ui kết nối vừa chập chờn xíu á 😅 Bạn gửi lại câu vừa rồi giúp mình nha!',
+              'Ui kết nối mạng vừa bị gián đoạn xíu á 😅 Bạn kiểm tra mạng rồi gửi lại câu vừa rồi giúp mình nha!',
           },
         ]);
       } finally {

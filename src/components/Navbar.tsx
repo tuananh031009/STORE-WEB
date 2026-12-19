@@ -300,9 +300,9 @@ export function Navbar({
             }}
             className="inline-flex items-center gap-2 sm:gap-2.5 text-[#141A17] font-bold text-[15px] sm:text-base lg:text-lg tracking-[0.01em] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#991B1B] rounded-lg cursor-pointer"
           >
-            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#E5DDD2] shadow-xs overflow-hidden inline-flex items-center justify-center shrink-0 p-0.5">
+            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#E5DDD2] shadow-xs overflow-hidden inline-flex items-center justify-center shrink-0 p-1">
               <img
-                src="/assets/aistudio/image_cd024d32.png"
+                src="/assets/aistudio/image_528cc722.png"
                 alt="Logo Web Store"
                 className="w-full h-full object-contain"
               />

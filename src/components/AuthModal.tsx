@@ -251,7 +251,7 @@ export function AuthModal({
               <div className="inline-flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-white border border-[#E5DDD2] shadow-2xs overflow-hidden inline-flex items-center justify-center shrink-0 p-0.5">
                   <img
-                    src="/assets/aistudio/image_cd024d32.png"
+                    src="/assets/aistudio/image_528cc722.png"
                     alt="Logo Web Store"
                     className="w-full h-full object-contain"
                   />

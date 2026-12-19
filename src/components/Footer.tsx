@@ -68,9 +68,9 @@ export function Footer({
               onClick={handleSectionLink(undefined)}
               className="inline-flex items-center gap-3 text-white font-bold text-base sm:text-lg tracking-[0.015em]"
             >
-              <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-md ring-1 ring-[#D4A03E]/40 overflow-hidden inline-flex items-center justify-center shrink-0">
+              <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1.5 shadow-md ring-1 ring-[#D4A03E]/40 overflow-hidden inline-flex items-center justify-center shrink-0">
                 <img
-                  src="/assets/aistudio/image_cd024d32.png"
+                  src="/assets/aistudio/image_528cc722.png"
                   alt={`Logo ${brand.brandName}`}
                   className="w-full h-full object-contain"
                 />
