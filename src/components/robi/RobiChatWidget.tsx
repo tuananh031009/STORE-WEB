@@ -467,8 +467,8 @@ export function RobiChatWidget({
       try {
         const apiMessages = nextHistory
           .filter((m) => m.id !== 'welcome')
-          .slice(-12)
-          .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
+          .slice(-8)
+          .map((m) => ({ role: m.role, content: m.content.slice(0, 500) }));
 
         const callChatApi = async () =>
           fetch('/api/chat', {
@@ -481,9 +481,9 @@ export function RobiChatWidget({
           });
 
         let response = await callChatApi();
-        // Automatic 1-time retry on transient 5xx hiccups
+        // Automatic 1-time quick retry on transient 5xx hiccups only (never double-fire on 429)
         if (response.status >= 500 && response.status < 600) {
-          await new Promise((r) => window.setTimeout(r, 650));
+          await new Promise((r) => window.setTimeout(r, 350));
           response = await callChatApi();
         }
 
