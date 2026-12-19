@@ -19,15 +19,20 @@ import {
   Package,
   Shield,
   Crown,
+  Bot,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { TIER_META } from '../lib/tierSystem';
+import type { ThemeMode } from '../config/siteConfig';
 
 interface NavbarProps {
-  activePage: 'home' | 'profile' | 'admin';
+  activePage: 'home' | 'profile' | 'admin' | 'chatbot';
+  themeMode?: ThemeMode;
+  isB2bClean?: boolean;
   onGoHome: (sectionId?: string) => void;
   onOpenProfile: () => void;
   onOpenAdmin: () => void;
+  onOpenChatbot: () => void;
   onNavigateDemo: () => void;
   onNavigatePricing: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
@@ -119,9 +124,12 @@ const HOMEPAGE_DIRECTORY = [
 
 export function Navbar({
   activePage,
+  themeMode = 'evergreen',
+  isB2bClean = false,
   onGoHome,
   onOpenProfile,
   onOpenAdmin,
+  onOpenChatbot,
   onNavigateDemo,
   onNavigatePricing,
   onOpenAuth,
@@ -228,24 +236,32 @@ export function Navbar({
           : 'bg-[#FBF9F5]/82 backdrop-blur-md border-b border-[#E5DDD2]/75'
       }`}
     >
-      {/* Ultra-slim Festive Brushed-Gold Garland Trim (Zero vertical bloat, subtle fairy-light gleam) */}
+      {/* Top Accent Trim: Minimalist B2B Blue-Pine, Evergreen Champagne-Pine, or Seasonal Christmas Garland */}
       <div
         aria-hidden="true"
-        className="relative h-[3px] w-full bg-gradient-to-r from-[#0F291E] via-[#D4A03E] to-[#991B1B] overflow-visible"
+        className={`relative w-full overflow-visible ${
+          isB2bClean
+            ? 'h-[2px] bg-gradient-to-r from-[#0F291E] via-[#2563EB] to-[#0F291E]'
+            : themeMode === 'christmas_2026'
+              ? 'h-[3px] bg-gradient-to-r from-[#0F291E] via-[#D4A03E] to-[#991B1B]'
+              : 'h-[2px] bg-gradient-to-r from-[#14532D] via-[#D4A03E] to-[#14532D]'
+        }`}
       >
-        <div className="hidden md:flex max-w-7xl mx-auto px-12 justify-between items-center h-full">
-          {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
-            <span
-              key={idx}
-              className="holiday-bulb-twinkle block w-1.5 h-1.5 rounded-full shadow-xs"
-              style={{
-                backgroundColor:
-                  idx % 3 === 0 ? '#FDE68A' : idx % 3 === 1 ? '#DC2626' : '#34D399',
-                animationDelay: `${idx * 0.42}s`,
-              }}
-            />
-          ))}
-        </div>
+        {themeMode === 'christmas_2026' && !isB2bClean && (
+          <div className="hidden md:flex max-w-7xl mx-auto px-12 justify-between items-center h-full">
+            {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+              <span
+                key={idx}
+                className="holiday-bulb-twinkle block w-1.5 h-1.5 rounded-full shadow-xs"
+                style={{
+                  backgroundColor:
+                    idx % 3 === 0 ? '#FDE68A' : idx % 3 === 1 ? '#DC2626' : '#34D399',
+                  animationDelay: `${idx * 0.42}s`,
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
@@ -295,10 +311,10 @@ export function Navbar({
           </button>
         </div>
 
-        {/* Zone 2: Clean 4-Item Desktop Navigation Links */}
+        {/* Zone 2: Clean 5-Item Desktop Navigation Links */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 text-sm font-medium tracking-[0.01em] shrink-0"
+          className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 text-sm font-medium tracking-[0.01em] shrink-0"
         >
           {TOP_NAV_LINKS.map((item) => {
             const isActive = activePage === 'home' && activeSectionId === item.id;
@@ -326,6 +342,31 @@ export function Navbar({
               </a>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => {
+              setDirectoryOpen(false);
+              setUserMenuOpen(false);
+              onOpenChatbot();
+            }}
+            className={`relative py-2 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#991B1B] rounded cursor-pointer ${
+              activePage === 'chatbot'
+                ? 'text-[#991B1B] font-semibold'
+                : 'text-[#4A5550] hover:text-[#141A17]'
+            }`}
+          >
+            <span>AI Chatbot</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] text-white text-[10px] font-bold leading-none shadow-2xs">
+              Mới ✨
+            </span>
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#166534] transition-all duration-300 ${
+                activePage === 'chatbot' ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+              }`}
+            />
+          </button>
         </nav>
 
         {/* Zone 3: Auth + Quản lý sản phẩm + Primary CTA */}
@@ -554,12 +595,18 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Smooth Holiday Gold-Crimson Scroll Progress Line */}
+      {/* Smooth Scroll Progress Line */}
       <div aria-hidden="true" className="h-[2px] w-full bg-[#E5DDD2]/80 overflow-hidden">
         <div
           ref={progressBarRef}
           style={{ transform: 'scaleX(0)' }}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#166534] will-change-transform"
+          className={`h-full w-full origin-left will-change-transform ${
+            isB2bClean
+              ? 'bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0F291E]'
+              : themeMode === 'christmas_2026'
+                ? 'bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#166534]'
+                : 'bg-gradient-to-r from-[#14532D] via-[#D4A03E] to-[#0F291E]'
+          }`}
         />
       </div>
 
@@ -584,6 +631,24 @@ export function Navbar({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDirectoryOpen(false);
+                      onOpenChatbot();
+                    }}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                      activePage === 'chatbot'
+                        ? 'bg-[#991B1B] text-[#FDE68A]'
+                        : 'bg-[#0F291E] hover:bg-[#163B2B] text-[#FDE68A]'
+                    }`}
+                  >
+                    <Bot className="w-4 h-4" />
+                    <span>AI Chatbot Doanh Nghiệp</span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#2563EB] text-white text-[10px] font-bold leading-none">
+                      Mới ✨
+                    </span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

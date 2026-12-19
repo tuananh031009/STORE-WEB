@@ -2,7 +2,6 @@ import {
   useState,
   useEffect,
   useCallback,
-  useMemo,
   useRef,
   type TouchEvent,
   type MouseEvent,
@@ -13,48 +12,40 @@ import {
   Eye,
   ArrowRight,
   Check,
-  Star,
-  ShoppingBag,
   UserPlus,
   Snowflake,
   Phone,
   Copy,
   ExternalLink,
   Lock,
+  Bot,
+  Sparkles,
 } from 'lucide-react';
 import {
-  formatVND,
   STORE_TEMPLATES,
-  type StoreProduct,
   type StoreTemplate,
   type TemplateTier,
 } from '../data/templates';
 import { useAuth } from '../contexts/AuthContext';
-import { SafeImage } from './SafeImage';
 import { HeroDemoShowcase } from './HeroDemoShowcase';
 import { Magnetic, StoreBrandLogoMark } from './MagneticLogoItem';
-import { CONTACT_CHANNELS } from './FloatingZaloButton';
 import { ChristmasTreePet } from './ChristmasTreePet';
+import { ChatbotLiveDemo } from './chatbot/ChatbotLiveDemo';
+import { useSiteSettings, type ThemeMode } from '../config/siteConfig';
 
 interface HeroBannerCarouselProps {
+  themeMode?: ThemeMode;
   onOpenPreview: (template: StoreTemplate) => void;
-  onOpenProductPreview: (template: StoreTemplate, productId: string) => void;
   onSelectTemplateForForm: (
     industry: string,
     templateCode?: string,
     tier?: TemplateTier,
   ) => void;
   onOpenRegister: () => void;
+  onOpenChatbot: () => void;
   snowEnabled: boolean;
   onToggleSnow: () => void;
 }
-
-const KEY_METRICS = [
-  { value: '0đ', label: '12 mẫu miễn phí trải nghiệm' },
-  { value: 'Pro · SVIP', label: 'Mở khóa P6 & P7 Flagship' },
-  { value: '14 mẫu', label: 'Đa ngành · Chạy thử thật' },
-  { value: '0343 758 848', label: 'Zalo tư vấn thuê & làm web' },
-];
 
 const SLIDE_GLOW_RINGS: Record<StoreTemplate['id'], string> = {
   'portfolio-free': 'from-indigo-700 via-[#D4A03E] to-[#0F291E]',
@@ -95,33 +86,19 @@ const HERO_TEMPLATES: StoreTemplate[] = HERO_CAROUSEL_ORDER.map(
   (id) => STORE_TEMPLATES.find((t) => t.id === id)!,
 ).filter(Boolean);
 
-type SampleFilter =
-  | 'all'
-  | 'wholesale-fashion'
-  | 'tech-store'
-  | 'local-brand'
-  | 'cosmetics'
-  | 'food-order';
-
-function formatSoldShort(count: number): string {
-  if (count >= 1000) {
-    return `${(count / 1000).toFixed(1).replace('.0', '')}k`;
-  }
-  return String(count);
-}
-
 export function HeroBannerCarousel({
+  themeMode = 'evergreen',
   onOpenPreview,
-  onOpenProductPreview,
   onSelectTemplateForForm,
   onOpenRegister,
+  onOpenChatbot,
   snowEnabled,
   onToggleSnow,
 }: HeroBannerCarouselProps) {
   const { canAccessPro } = useAuth();
+  const { brand, promo, promoActive } = useSiteSettings();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [sampleFilter, setSampleFilter] = useState<SampleFilter>('all');
   const [copiedZalo, setCopiedZalo] = useState(false);
   const [bannerGlow, setBannerGlow] = useState<{ x: number; y: number; active: boolean }>({
     x: 50,
@@ -130,9 +107,21 @@ export function HeroBannerCarousel({
   });
   const touchStartX = useRef<number | null>(null);
 
+  const keyMetrics = [
+    { value: '3 mẫu 0đ', label: 'Dùng miễn phí F1–F3 trọn đời' },
+    { value: '14 mẫu thật', label: 'Chạy thử tương tác miễn phí 100%' },
+    {
+      value: `${(promo.regularProPrice / 1000).toFixed(0)}k/tháng`,
+      label: promoActive
+        ? `Suất Tiên Phong còn ${promo.promoRemainingSlots}/${promo.promoTotalSlots} · ${(promo.promoPrice / 1000).toFixed(0)}k tháng đầu`
+        : 'Mở khóa trọn bộ 14 mẫu & VietQR',
+    },
+    { value: brand.hotlineDisplay, label: 'Zalo tư vấn thuê & làm web' },
+  ];
+
   const handleCopyZalo = () => {
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(CONTACT_CHANNELS.phoneRaw).catch(() => {});
+      navigator.clipboard.writeText(brand.hotlineRaw).catch(() => {});
     }
     setCopiedZalo(true);
     window.setTimeout(() => setCopiedZalo(false), 2000);
@@ -179,27 +168,6 @@ export function HeroBannerCarousel({
     setBannerGlow({ x, y, active: true });
   };
 
-  const showcasedSamples = useMemo<Array<{ template: StoreTemplate; product: StoreProduct }>>(() => {
-    const commerceTemplates = HERO_TEMPLATES.filter((t) =>
-      ['wholesale-fashion', 'tech-store', 'local-brand', 'cosmetics', 'food-order'].includes(t.id),
-    );
-    if (sampleFilter === 'all') {
-      return commerceTemplates
-        .slice(0, 4)
-        .filter((tpl) => tpl.products.length > 0)
-        .map((tpl) => ({
-          template: tpl,
-          product: tpl.products[0],
-        }));
-    }
-    const targetStore = HERO_TEMPLATES.find((t) => t.id === sampleFilter);
-    if (!targetStore || targetStore.products.length === 0) return [];
-    return targetStore.products.slice(0, 4).map((product) => ({
-      template: targetStore,
-      product,
-    }));
-  }, [sampleFilter]);
-
   return (
     <section
       aria-label="Web Store — Dịch vụ cho thuê website và tạo web riêng cho cửa hàng, doanh nghiệp. Liên hệ Zalo 0343 758 848"
@@ -224,6 +192,14 @@ export function HeroBannerCarousel({
       {/* Mobile-Only Quick Jump Strip */}
       <div className="md:hidden border-b border-[#E5DDD2] bg-[#FBF9F5]/90 backdrop-blur-sm">
         <div className="px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={onOpenChatbot}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F291E] text-[#FDE68A] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Bot className="w-3.5 h-3.5" />
+            <span>AI Chatbot</span>
+          </button>
           {[
             { href: '#kho-mau', label: 'Kho mẫu' },
             { href: '#diem-khac-biet', label: 'Ưu điểm' },
@@ -245,24 +221,44 @@ export function HeroBannerCarousel({
       </div>
 
       <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-9 sm:pt-14 sm:pb-20">
-        {/* Quiet Unboxed Seasonal Metadata Row + Snow Toggle */}
+        {/* Quiet Unboxed Founding Shop Counter & Optional Seasonal Toggle */}
         <div className="mb-3.5 sm:mb-6 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#5C6661] animate-hero-rise">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="font-semibold text-[#991B1B]">Mùa Giáng Sinh 2026</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#14532D] font-medium">
-              Mở bán 10 suất đầu tiên gói Pro chỉ 50.000đ tháng đầu
-            </span>
+            {themeMode === 'christmas_2026' ? (
+              <>
+                <span className="font-semibold text-[#991B1B]">Mùa Giáng Sinh 2026</span>
+                <span aria-hidden="true">·</span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-[#14532D]">{brand.brandName}</span>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+
+            {promoActive ? (
+              <span className="text-[#14532D] font-semibold tabular-nums">
+                Suất Shop Tiên Phong: Còn {promo.promoRemainingSlots}/{promo.promoTotalSlots} suất —{' '}
+                {promo.promoPrice.toLocaleString('vi-VN')}đ tháng đầu
+              </span>
+            ) : (
+              <span className="text-[#14532D] font-medium tabular-nums">
+                Gói Pro tiêu chuẩn chỉ {promo.regularProPrice.toLocaleString('vi-VN')}đ/tháng ·
+                Mở khóa trọn bộ 14 mẫu
+              </span>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleSnow}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-[#E5DDD2] text-[11px] font-semibold text-[#14532D] transition-colors cursor-pointer"
-          >
-            <Snowflake className="w-3.5 h-3.5 text-[#B7791F]" />
-            <span>{snowEnabled ? 'Tuyết rơi: Bật' : 'Tuyết rơi: Tắt'}</span>
-          </button>
+          {themeMode === 'christmas_2026' && (
+            <button
+              type="button"
+              onClick={onToggleSnow}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-[#E5DDD2] text-[11px] font-semibold text-[#14532D] transition-colors cursor-pointer"
+            >
+              <Snowflake className="w-3.5 h-3.5 text-[#B7791F]" />
+              <span>{snowEnabled ? 'Tuyết rơi: Bật' : 'Tuyết rơi: Tắt'}</span>
+            </button>
+          )}
         </div>
 
         {/* Hero Header — Tighter, Scannable Editorial Copy */}
@@ -275,9 +271,43 @@ export function HeroBannerCarousel({
               </span>
             </h1>
 
-            <p className="text-xs sm:text-[15px] text-[#4A5550] leading-[1.65] max-w-lg">
-              Trọn bộ <strong className="text-[#141A17] font-semibold">14 mẫu đa ngành</strong> sẵn giỏ hàng, trưng bày thương hiệu, đặt lịch &amp; VietQR — bàn giao nhanh trong 48h.
+            <p className="text-xs sm:text-[15px] text-[#4A5550] leading-[1.65] max-w-xl">
+              Trọn bộ <strong className="text-[#141A17] font-semibold">14 mẫu web đa ngành</strong> sẵn giỏ hàng, trưng bày thương hiệu, đặt lịch, VietQR — cùng dịch vụ{' '}
+              <strong className="text-[#0F291E] font-semibold">tạo AI Chatbot trực đơn 24/7</strong> bàn giao nhanh trong 48h.
             </p>
+
+            {/* Compact AI Chatbot Doanh Nghiệp Service Highlight Card */}
+            <button
+              type="button"
+              onClick={onOpenChatbot}
+              className="group w-full max-w-xl text-left rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#F8FAFC] via-white to-[#EFF6FF]/85 hover:from-white hover:to-[#DBEAFE]/70 border border-[#2563EB]/25 hover:border-[#2563EB]/55 shadow-[0_10px_28px_-16px_rgba(37,99,235,0.28)] px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3 transition-all cursor-pointer"
+            >
+              <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                  <Bot className="w-5 h-5" />
+                  <Sparkles className="w-3 h-3 text-[#FEF08A] absolute -top-1 -right-1 drop-shadow-xs" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs sm:text-sm font-bold text-[#141A17] group-hover:text-[#1D4ED8] transition-colors">
+                      AI Chatbot Doanh Nghiệp
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#2563EB] text-white text-[10px] font-bold leading-none">
+                      Mới ✨
+                    </span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-[#4A5550] leading-snug mt-0.5">
+                    Trợ lý AI trực 24/7, tự học bảng giá &amp; chốt đơn, gom SĐT khách tự động.
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#1D4ED8]">
+                    <span>Từ 149k/tháng • Miễn phí dùng thử</span>
+                  </p>
+                </div>
+              </div>
+              <span className="w-8 h-8 rounded-lg bg-[#EFF6FF] group-hover:bg-[#2563EB] text-[#2563EB] group-hover:text-white inline-flex items-center justify-center shrink-0 transition-colors">
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </button>
 
             {/* Prominent Direct Zalo Contact Strip */}
             <div className="rounded-xl sm:rounded-2xl bg-white/95 border border-[#0068FF]/25 shadow-[0_10px_28px_-14px_rgba(0,104,255,0.28)] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 max-w-xl">
@@ -295,22 +325,22 @@ export function HeroBannerCarousel({
                 </span>
                 <div className="min-w-0">
                   <p className="text-[11px] sm:text-xs font-semibold text-[#4A5550] leading-tight">
-                    Zalo tư vấn thuê &amp; làm web riêng:
+                    Zalo tư vấn thuê web &amp; tạo AI Chatbot:
                   </p>
                   <a
-                    href={CONTACT_CHANNELS.zaloUrl}
+                    href={brand.zaloUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-base sm:text-xl font-extrabold font-mono tabular-nums tracking-tight text-[#0055D4] hover:text-[#003FA3] leading-snug"
                   >
-                    <span>{CONTACT_CHANNELS.phoneDisplay}</span>
+                    <span>{brand.hotlineDisplay}</span>
                   </a>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a
-                  href={CONTACT_CHANNELS.zaloUrl}
+                  href={brand.zaloUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0068FF] hover:bg-[#0052CC] text-white text-xs font-bold transition-colors whitespace-nowrap"
@@ -336,9 +366,9 @@ export function HeroBannerCarousel({
                   )}
                 </button>
                 <a
-                  href={`tel:${CONTACT_CHANNELS.phoneRaw}`}
-                  aria-label={`Gọi điện ${CONTACT_CHANNELS.phoneDisplay}`}
-                  title={`Gọi ngay ${CONTACT_CHANNELS.phoneDisplay}`}
+                  href={`tel:${brand.hotlineRaw}`}
+                  aria-label={`Gọi điện ${brand.hotlineDisplay}`}
+                  title={`Gọi ngay ${brand.hotlineDisplay}`}
                   className="hidden sm:inline-flex w-9 h-9 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-emerald-200 text-emerald-800 items-center justify-center transition-colors shrink-0"
                 >
                   <Phone className="w-4 h-4" />
@@ -347,23 +377,35 @@ export function HeroBannerCarousel({
             </div>
           </div>
 
-          {/* Desktop Interactive Pet + Primary Register CTA & Secondary Demo Showcase CTA */}
+          {/* Desktop Primary Register CTA & Secondary Demo Showcase CTA (Seasonal Tree Pet only in Christmas 2026 mode) */}
           <div
             className="flex flex-col sm:items-end gap-2.5 sm:gap-3.5 shrink-0 animate-hero-rise"
             style={{ animationDelay: '100ms' }}
           >
-            {/* Interactive Cartoon Christmas Tree Pet + "Bảng giá" Directly Under Tree's Feet (PC / Laptop Only) */}
-            <div className="hidden lg:flex w-full flex-col items-center">
-              <ChristmasTreePet />
-              <a
-                href="#bang-gia"
-                className="-mt-1.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 hover:bg-[#FDF6E7] border border-[#D4A03E]/65 text-[#0F291E] hover:text-[#991B1B] text-xs font-bold tracking-wide shadow-[0_8px_18px_-8px_rgba(15,41,30,0.28)] transition-all hover:-translate-y-0.5"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#991B1B]" />
-                <span>Bảng giá</span>
-                <span className="text-[#991B1B] font-mono text-[11px]">0đ – 149k ↓</span>
-              </a>
-            </div>
+            {themeMode === 'christmas_2026' ? (
+              <div className="hidden lg:flex w-full flex-col items-center">
+                <ChristmasTreePet />
+                <a
+                  href="#bang-gia"
+                  className="-mt-1.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 hover:bg-[#FDF6E7] border border-[#D4A03E]/65 text-[#0F291E] hover:text-[#991B1B] text-xs font-bold tracking-wide shadow-[0_8px_18px_-8px_rgba(15,41,30,0.28)] transition-all hover:-translate-y-0.5"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#991B1B]" />
+                  <span>Bảng giá</span>
+                  <span className="text-[#991B1B] font-mono text-[11px]">0đ – 149k ↓</span>
+                </a>
+              </div>
+            ) : (
+              <div className="hidden lg:flex w-full justify-end">
+                <a
+                  href="#bang-gia"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 hover:bg-[#FDF6E7] border border-[#D4A03E]/60 text-[#0F291E] text-xs font-bold tracking-wide shadow-2xs transition-all hover:-translate-y-0.5"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#14532D]" />
+                  <span>Xem bảng giá minh bạch</span>
+                  <span className="text-[#14532D] font-mono text-[11px]">0đ – 149k ↓</span>
+                </a>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3">
               <button
@@ -524,10 +566,14 @@ export function HeroBannerCarousel({
                 <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 shrink-0">
                   <span className="hidden lg:inline-block text-xs font-semibold text-[#FDE68A] mr-1 tabular-nums">
                     {activeTemplate.tier === 'free'
-                      ? 'Miễn phí trải nghiệm 0đ'
-                      : canAccessPro
-                        ? 'Đã mở khóa Hạng Pro+'
-                        : 'Độc quyền Hạng Pro / SVIP / SSVIP'}
+                      ? 'Miễn phí 0đ · Dùng ngay'
+                      : activeTemplate.tier === 'flagship'
+                        ? canAccessPro
+                          ? 'Flagship Pro+ · Đã mở'
+                          : 'Flagship Pro+ · Chạy thử miễn phí'
+                        : canAccessPro
+                          ? 'Gói Pro · Đã mở'
+                          : 'Gói Pro · Chạy thử miễn phí'}
                   </span>
                   <Magnetic strength={6}>
                     <button
@@ -535,17 +581,8 @@ export function HeroBannerCarousel({
                       onClick={() => onOpenPreview(activeTemplate)}
                       className="w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white hover:bg-[#FAF6EF] text-[#0F291E] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
                     >
-                      {activeTemplate.tier === 'pro' && !canAccessPro ? (
-                        <>
-                          <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#991B1B]" />
-                          <span>Mở khóa Pro+</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                          <span>Chạy thử demo</span>
-                        </>
-                      )}
+                      <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span>Chạy thử demo</span>
                     </button>
                   </Magnetic>
                   <Magnetic strength={6}>
@@ -558,9 +595,12 @@ export function HeroBannerCarousel({
                           activeTemplate.tier,
                         )
                       }
-                      className="btn-shine w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-[#991B1B] via-[#B91C1C] to-[#7F1D1D] hover:brightness-110 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-md border border-[#FDE68A]/30"
+                      className="btn-shine w-full sm:w-auto min-h-[38px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-[#14532D] via-[#0F291E] to-[#14532D] hover:brightness-110 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-md border border-[#D4A03E]/45"
                     >
-                      <span>Nhận mẫu {activeTemplate.code}</span>
+                      {activeTemplate.tier !== 'free' && !canAccessPro && (
+                        <Lock className="w-3.5 h-3.5 text-[#FDE68A]" />
+                      )}
+                      <span>Chọn mẫu {activeTemplate.code}</span>
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FDE68A]" />
                     </button>
                   </Magnetic>
@@ -580,176 +620,47 @@ export function HeroBannerCarousel({
               aria-label={`Chuyển đến slide ${tpl.name}`}
               className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 cursor-pointer ${
                 idx === activeIndex
-                  ? 'w-8 sm:w-10 bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#14532D]'
+                  ? themeMode === 'christmas_2026'
+                    ? 'w-8 sm:w-10 bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#14532D]'
+                    : 'w-8 sm:w-10 bg-gradient-to-r from-[#14532D] via-[#D4A03E] to-[#0F291E]'
                   : 'w-1.5 sm:w-2 bg-[#D6CEC2] hover:bg-[#B8AE9F]'
               }`}
             />
           ))}
         </div>
 
-        {/* FEATURED LIVE SAMPLE PRODUCTS — Crisp 2x2 Grid on Mobile, 4-Col on Desktop */}
-        <div className="mt-7 sm:mt-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+        {/* INTERACTIVE AI CHATBOT DOANH NGHIỆP SHOWCASE — Visible immediately on Mobile & Desktop */}
+        <div id="ai-chatbot-preview" className="mt-8 sm:mt-14 scroll-mt-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
             <div>
-              <p className="text-[11px] sm:text-xs font-medium text-[#5C6661]">
-                Bấm sản phẩm để mở trực tiếp trên web bán hàng demo (tối ưu chuẩn điện thoại)
+              <p className="text-xs font-semibold text-[#2563EB]">
+                Trợ lý AI 24/7 cho Shop &amp; Doanh nghiệp · Phản hồi &lt; 3s · Khóa giá chuẩn theo bảng giá gốc — Tự chuyển chủ shop khi ngoài tài liệu
               </p>
-              <h2 className="text-base sm:text-2xl font-bold text-[#141A17] mt-0.5 sm:mt-1">
-                Sản phẩm mẫu chuẩn thương mại điện tử
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#141A17] mt-1">
+                Bấm thử AI Chatbot trực đơn ngay tại đây
               </h2>
             </div>
 
-            {/* Interactive Niche Filter Segmented Control */}
-            <div
-              role="group"
-              aria-label="Lọc sản phẩm mẫu theo ngành hàng"
-              className="flex items-center gap-1 p-1 rounded-xl bg-white/95 border border-[#E5DDD2] shadow-2xs overflow-x-auto no-scrollbar"
+            <button
+              type="button"
+              onClick={onOpenChatbot}
+              className="btn-shine inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 shadow-sm self-start md:self-auto"
             >
-              {(
-                [
-                  { id: 'all', label: 'Tất cả' },
-                  { id: 'wholesale-fashion', label: 'Kho Sỉ (A1)' },
-                  { id: 'tech-store', label: 'Điện Tử (A2)' },
-                  { id: 'local-brand', label: 'Local Brand (B1)' },
-                  { id: 'cosmetics', label: 'Mỹ Phẩm (B2)' },
-                  { id: 'food-order', label: 'Đồ Ăn F&B (P3)' },
-                ] as const
-              ).map((tab) => {
-                const isSelected = sampleFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setSampleFilter(tab.id);
-                      if (tab.id !== 'all') {
-                        const matchedIdx = HERO_TEMPLATES.findIndex((t) => t.id === tab.id);
-                        if (matchedIdx !== -1) setActiveIndex(matchedIdx);
-                      }
-                    }}
-                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#0F291E] text-[#FDE68A] shadow-xs'
-                        : 'text-[#4A5550] hover:text-[#141A17]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+              <Bot className="w-4 h-4 text-blue-100 shrink-0" />
+              <span>Xem chi tiết &amp; Bảng giá AI Chatbot</span>
+              <ArrowRight className="w-4 h-4 text-blue-100 shrink-0" />
+            </button>
           </div>
 
-          {/* 2-Column Mobile App-Style Grid -> 4-Column Desktop Grid */}
-          <div
-            key={sampleFilter}
-            className="animate-panel-enter grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5"
-          >
-            {showcasedSamples.map(({ template, product }) => (
-              <article
-                key={`${template.id}-${product.id}`}
-                className="group rounded-xl sm:rounded-2xl bg-white border border-[#E5DDD2] hover:border-[#CA9438] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_-22px_rgba(153,27,27,0.22)]"
-              >
-                {/* 4:3 Product Image */}
-                <button
-                  type="button"
-                  onClick={() => onOpenProductPreview(template, product.id)}
-                  className={`relative aspect-[4/3] w-full overflow-hidden text-left cursor-pointer focus-visible:outline-none ${
-                    product.imageFit === 'contain' ? 'bg-white p-2 sm:p-3' : 'bg-[#F5EFE6]'
-                  }`}
-                >
-                  <SafeImage
-                    src={product.image}
-                    alt={product.name}
-                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
-                      product.imageFit === 'contain' ? 'object-contain' : 'object-cover'
-                    }`}
-                  />
-                  {product.badgeText && (
-                    <span className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded bg-white/94 backdrop-blur-sm text-[9px] sm:text-[11px] font-semibold text-[#141A17] shadow-xs border border-[#E5DDD2]">
-                      {product.badgeText}
-                    </span>
-                  )}
-                  <span className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 px-1.5 py-0.5 rounded bg-[#0F291E]/90 text-[#FDE68A] font-mono text-[9px] sm:text-[10px] font-bold">
-                    {template.code}
-                  </span>
-                </button>
-
-                {/* Compact Mobile Card Body, Full Desktop Body */}
-                <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3.5">
-                  <div>
-                    <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs text-[#5C6661]">
-                      <span className="truncate font-medium text-[#4A5550]">
-                        {template.storeBrandName}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 shrink-0 tabular-nums">
-                        <Star className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-[#D4A03E] text-[#D4A03E]" />
-                        <span className="font-semibold text-[#141A17]">
-                          {product.rating ?? 4.9}
-                        </span>
-                        <span className="hidden sm:inline" aria-hidden="true">·</span>
-                        <span className="hidden sm:inline">{formatSoldShort(product.soldCount)}</span>
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenProductPreview(template, product.id)}
-                      className="mt-1 sm:mt-1.5 text-left block w-full cursor-pointer"
-                    >
-                      <h3 className="text-[11px] sm:text-sm font-semibold text-[#141A17] line-clamp-2 leading-snug group-hover:text-[#991B1B] transition-colors">
-                        {product.name}
-                      </h3>
-                    </button>
-
-                    <p className="hidden sm:block mt-1 text-xs text-[#5C6661] line-clamp-1">
-                      {product.category} · {template.storeDomain}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 sm:pt-3 border-t border-[#F0E9DF] space-y-2 sm:space-y-3">
-                    <div className="flex flex-wrap items-baseline gap-1 sm:gap-2 tabular-nums">
-                      <span className="text-xs sm:text-base font-bold text-[#991B1B]">
-                        {formatVND(product.price)}
-                      </span>
-                      {product.originalPrice && (
-                        <span className="text-[10px] sm:text-xs text-[#8A837A] line-through">
-                          {formatVND(product.originalPrice)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProductPreview(template, product.id)}
-                        className="min-h-[34px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-[#0F291E] hover:bg-[#163B2B] active:scale-[0.97] text-white text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap cursor-pointer"
-                      >
-                        <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#FDE68A]" />
-                        <span>Xem sản phẩm</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenPreview(template)}
-                        className="hidden sm:inline-flex min-h-[38px] items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#F5EFE6] hover:bg-[#ECE3D5] text-[#141A17] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        <span>Vào shop</span>
-                        <ArrowRight className="w-3 h-3 shrink-0" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ChatbotLiveDemo />
         </div>
       </div>
 
-      {/* Crisp Winter Frosted Metrics Strip — Compact 2x2 on Mobile */}
+      {/* Crisp Metrics Strip — Compact 2x2 on Mobile */}
       <div className="border-t border-[#E5DDD2] bg-white/88 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-9">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-7 lg:gap-0 lg:divide-x lg:divide-[#E5DDD2]">
-            {KEY_METRICS.map((metric) => (
+            {keyMetrics.map((metric) => (
               <div
                 key={metric.value}
                 className="rounded-xl bg-[#FBF9F5] sm:bg-transparent border border-[#E5DDD2] sm:border-0 px-3 py-2.5 sm:p-0 lg:px-9 first:lg:pl-0 last:lg:pr-0 transition-transform duration-200 hover:-translate-y-0.5"

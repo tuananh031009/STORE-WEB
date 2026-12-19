@@ -20,6 +20,8 @@ import {
   Copy,
   MessageCircle,
   Clock,
+  Sparkles,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -71,6 +73,21 @@ const EMPTY_FORM: ProductFormState = {
   isActive: true,
 };
 
+interface AiDraftProduct {
+  id: string;
+  name: string;
+  price: string;
+  originalPrice: string;
+  category: string;
+  variants: string;
+  description: string;
+}
+
+const SAMPLE_BULK_PRICE_LIST = `Áo blazer linen kem 450k sale 390k size S, M, L — vải linen tưng mềm mịn
+Váy lụa cổ đổ cao cấp 1.2tr màu Trắng kem, Đen, Đỏ đô (hàng thiết kế)
+Quần ống suông cạp cao 280k size S M L XL tôn dáng
+Set bộ công sở vest + chân váy 690k giảm còn 590k màu Be, Xám khói`;
+
 export function ShopDashboardModal({
   isOpen,
   onClose,
@@ -88,7 +105,7 @@ export function ShopDashboardModal({
   const [loadingLeads, setLoadingLeads] = useState(false);
   const [leadsError, setLeadsError] = useState<string | null>(null);
 
-  const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'form' | 'ai_import'>('list');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -100,7 +117,16 @@ export function ShopDashboardModal({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
 
+  // AI Bulk Importer state
+  const [aiCategory, setAiCategory] = useState<ProductCategoryDb>('wholesale_fashion');
+  const [aiRawText, setAiRawText] = useState('');
+  const [aiParsing, setAiParsing] = useState(false);
+  const [aiSavingBulk, setAiSavingBulk] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiDrafts, setAiDrafts] = useState<AiDraftProduct[]>([]);
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const aiFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -200,6 +226,185 @@ export function ShopDashboardModal({
     setServerError(null);
     setUploadInfo(null);
     setViewMode('form');
+  };
+
+  const openAiImportView = () => {
+    setAiCategory(categoryFilter === 'all' ? 'wholesale_fashion' : categoryFilter);
+    setAiError(null);
+    setViewMode('ai_import');
+  };
+
+  const handleAiFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 512 * 1024) {
+      setAiError('Tệp bảng giá quá lớn (tối đa 512KB). Vui lòng chia nhỏ dưới 8.000 ký tự.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      if (!content.trim()) {
+        setAiError('Tệp bạn chọn đang trống, không có dữ liệu sản phẩm.');
+        return;
+      }
+      setAiError(null);
+      setAiRawText(content.slice(0, 8000));
+    };
+    reader.onerror = () => {
+      setAiError('Không thể đọc tệp bảng giá. Vui lòng thử định dạng .csv hoặc .txt.');
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  const handleParseWithAi = async () => {
+    const trimmed = aiRawText.trim();
+    if (!trimmed) {
+      setAiError('Vui lòng dán bảng giá hoặc tải tệp .csv / .txt trước khi tách sản phẩm.');
+      return;
+    }
+    if (trimmed.length > 8000) {
+      setAiError('Nội dung tối đa 8.000 ký tự mỗi lần tách. Vui lòng rút gọn bớt nhé.');
+      return;
+    }
+
+    setAiParsing(true);
+    setAiError(null);
+    try {
+      const res = await fetch('/api/ai/parse-products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rawText: trimmed }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        products?: Array<{
+          name?: string;
+          price?: number;
+          originalPrice?: number | null;
+          category?: string;
+          variants?: string[];
+          description?: string;
+        }>;
+        error?: string;
+      };
+
+      if (!res.ok) {
+        setAiError(
+          data.error || 'AI không thể phân tích bảng giá lúc này. Vui lòng kiểm tra và thử lại.',
+        );
+        return;
+      }
+
+      const list = Array.isArray(data.products) ? data.products : [];
+      if (list.length === 0) {
+        setAiError(
+          'AI chưa nhận diện được sản phẩm nào có tên & giá rõ ràng. Bạn thử thêm đơn giá cạnh tên sản phẩm nhé.',
+        );
+        return;
+      }
+
+      setAiDrafts(
+        list.map((item, idx) => ({
+          id: `ai-${Date.now()}-${idx}`,
+          name: (item.name || '').trim(),
+          price: item.price && item.price > 0 ? String(Math.round(item.price)) : '',
+          originalPrice:
+            item.originalPrice && item.originalPrice > 0
+              ? String(Math.round(item.originalPrice))
+              : '',
+          category: (item.category || '').trim(),
+          variants: Array.isArray(item.variants) ? item.variants.join(', ') : '',
+          description: (item.description || '').trim(),
+        })),
+      );
+      showToast(`AI đã tách thành công ${list.length} sản phẩm! Bạn kiểm tra rồi bấm Lưu hàng loạt.`);
+    } catch {
+      setAiError('Mất kết nối tới máy chủ AI. Vui lòng kiểm tra mạng và thử lại.');
+    } finally {
+      setAiParsing(false);
+    }
+  };
+
+  const handleUpdateAiDraft = (id: string, field: keyof AiDraftProduct, value: string) => {
+    setAiDrafts((prev) => prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
+  };
+
+  const handleAddEmptyAiDraft = () => {
+    setAiDrafts((prev) => [
+      ...prev,
+      {
+        id: `ai-new-${Date.now()}`,
+        name: '',
+        price: '',
+        originalPrice: '',
+        category: '',
+        variants: '',
+        description: '',
+      },
+    ]);
+  };
+
+  const handleRemoveAiDraft = (id: string) => {
+    setAiDrafts((prev) => prev.filter((row) => row.id !== id));
+  };
+
+  const handleSaveAiBulk = async () => {
+    if (aiSavingBulk || aiDrafts.length === 0) return;
+
+    const validRows = aiDrafts
+      .map((row) => {
+        const cleanName = row.name.trim().slice(0, 160);
+        const priceNum = Number(row.price.replace(/[^\d]/g, ''));
+        const origNum = Number(row.originalPrice.replace(/[^\d]/g, ''));
+        const specs: Record<string, string> = {};
+        if (row.category.trim()) specs['Danh mục'] = row.category.trim();
+        if (row.variants.trim()) specs['Phân loại'] = row.variants.trim();
+        if (origNum > priceNum && priceNum > 0) {
+          specs['Giá gốc'] = formatVND(origNum);
+        }
+
+        return {
+          user_id: user.id,
+          template_category: aiCategory,
+          name: cleanName,
+          price: priceNum,
+          wholesale_price: null,
+          min_wholesale_qty: null,
+          image_url: null,
+          description: row.description.trim() || null,
+          specs: Object.keys(specs).length > 0 ? specs : null,
+          is_active: true,
+        };
+      })
+      .filter((row) => row.name.length > 0 && Number.isFinite(row.price) && row.price > 0);
+
+    if (validRows.length === 0) {
+      setAiError('Chưa có dòng sản phẩm hợp lệ (cần có Tên sản phẩm và Giá bán > 0).');
+      return;
+    }
+
+    setAiSavingBulk(true);
+    setAiError(null);
+    try {
+      const { error } = await supabase.from('products').insert(validRows);
+      if (error) {
+        setAiError(`Không thể lưu hàng loạt vào Supabase: ${error.message}`);
+        return;
+      }
+
+      await fetchOwnerProducts();
+      onProductsChanged();
+      setAiDrafts([]);
+      setAiRawText('');
+      setViewMode('list');
+      showToast(`Đã lưu hàng loạt ${validRows.length} sản phẩm vào cửa hàng thành công!`);
+    } catch {
+      setAiError('Không thể lưu sản phẩm do lỗi kết nối mạng.');
+    } finally {
+      setAiSavingBulk(false);
+    }
   };
 
   const openEditForm = (item: ProductRow) => {
@@ -495,21 +700,32 @@ export function ShopDashboardModal({
 
               <div className="flex items-center gap-2 shrink-0">
                 {activeTab === 'products' && viewMode === 'list' && (
-                  <button
-                    type="button"
-                    onClick={openCreateForm}
-                    className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4 shrink-0 text-[#F6E2B3]" />
-                    <span className="hidden sm:inline">Thêm sản phẩm</span>
-                    <span className="sm:hidden">Thêm</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={openAiImportView}
+                      className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs"
+                    >
+                      <Sparkles className="w-4 h-4 shrink-0 text-[#FDE68A]" />
+                      <span className="hidden sm:inline">Nhập nhanh bằng AI</span>
+                      <span className="sm:hidden">AI Nhập</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openCreateForm}
+                      className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 shrink-0 text-[#F6E2B3]" />
+                      <span className="hidden sm:inline">Thêm sản phẩm</span>
+                      <span className="sm:hidden">Thêm</span>
+                    </button>
+                  </>
                 )}
 
                 <button
                   type="button"
                   onClick={onClose}
-                  disabled={saving || uploadingImage}
+                  disabled={saving || uploadingImage || aiParsing || aiSavingBulk}
                   aria-label="Đóng quản lý shop"
                   className="w-9 h-9 rounded-xl bg-[#F6F1EA] hover:bg-[#EFE8DE] text-[#4A5550] hover:text-[#141A17] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                 >
@@ -779,14 +995,24 @@ export function ShopDashboardModal({
                         diện web bán hàng mẫu của Web Store.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={openCreateForm}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-sm font-semibold transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4 text-[#FDE68A]" />
-                      <span>Đăng sản phẩm mới ngay</span>
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={openAiImportView}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4 text-[#FDE68A]" />
+                        <span>Nhập nhanh hàng loạt bằng AI</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={openCreateForm}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4 text-[#FDE68A]" />
+                        <span>Đăng sản phẩm mới ngay</span>
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   /* Products Grid */
@@ -935,6 +1161,311 @@ export function ShopDashboardModal({
                         </article>
                       );
                     })}
+                  </div>
+                )}
+              </div>
+            ) : viewMode === 'ai_import' ? (
+              /* AI Bulk Product Importer View */
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <button
+                    type="button"
+                    disabled={aiParsing || aiSavingBulk}
+                    onClick={() => {
+                      setViewMode('list');
+                      setAiError(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-950 cursor-pointer disabled:opacity-50"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Quay lại danh sách</span>
+                  </button>
+
+                  <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2563EB]">
+                    <Sparkles className="w-4 h-4" />
+                    <span>Nhập nhanh bảng giá bằng AI (Zalo / Facebook / Excel CSV)</span>
+                  </span>
+                </div>
+
+                {aiError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{aiError}</span>
+                  </div>
+                )}
+
+                {/* Step 1: Paste or upload raw price list */}
+                <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-4 sm:p-5 space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div className="sm:col-span-7">
+                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                        Chọn mẫu web nhận danh sách sản phẩm này
+                      </label>
+                      <select
+                        value={aiCategory}
+                        disabled={aiParsing || aiSavingBulk}
+                        onChange={(e) => setAiCategory(e.target.value as ProductCategoryDb)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                      >
+                        {PRODUCT_CATEGORY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-5 flex flex-wrap items-center justify-end gap-2">
+                      <input
+                        ref={aiFileInputRef}
+                        type="file"
+                        accept=".csv,.txt,text/csv,text/plain"
+                        onChange={handleAiFileUpload}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        disabled={aiParsing || aiSavingBulk}
+                        onClick={() => aiFileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer disabled:opacity-50"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#14532D]" />
+                        <span>Tải file .CSV / .TXT</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={aiParsing || aiSavingBulk}
+                        onClick={() => {
+                          setAiRawText(SAMPLE_BULK_PRICE_LIST);
+                          setAiError(null);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-xs font-semibold text-[#1E3A8A] cursor-pointer disabled:opacity-50"
+                      >
+                        Dán mẫu thử
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-xs font-bold text-slate-800">
+                        Dán bảng giá lộn xộn từ Zalo, Facebook hoặc Excel vào đây
+                      </label>
+                      <span
+                        className={`text-[11px] font-mono tabular-nums ${
+                          aiRawText.length > 7500 ? 'text-rose-600 font-bold' : 'text-slate-500'
+                        }`}
+                      >
+                        {aiRawText.length.toLocaleString('vi-VN')} / 8.000 ký tự
+                      </span>
+                    </div>
+                    <textarea
+                      rows={5}
+                      maxLength={8000}
+                      value={aiRawText}
+                      disabled={aiParsing || aiSavingBulk}
+                      onChange={(e) => setAiRawText(e.target.value)}
+                      placeholder="VD: Áo blazer linen kem 450k sale 390k size S M L&#10;Váy lụa cổ đổ 1.2tr màu trắng, đen&#10;Quần ống suông 280k..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] resize-y"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] text-slate-500">
+                      AI tự chuẩn hóa giá Việt Nam (<code className="font-mono">150k</code> →{' '}
+                      <code className="font-mono">150.000đ</code>,{' '}
+                      <code className="font-mono">1.2tr</code> →{' '}
+                      <code className="font-mono">1.200.000đ</code>) &amp; tách sẵn size/màu.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={aiParsing || aiSavingBulk || !aiRawText.trim()}
+                      onClick={() => void handleParseWithAi()}
+                      className="btn-shine inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {aiParsing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>AI đang phân tích bảng giá...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4 text-[#FDE68A]" />
+                          <span>AI tự động tách sản phẩm</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 2: Editable Parsed Products Table */}
+                {aiDrafts.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm sm:text-base font-bold text-[#141A17]">
+                          Xem trước &amp; chỉnh nhanh ({aiDrafts.length} sản phẩm)
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Bạn có thể sửa trực tiếp tên, giá, phân loại hoặc xóa dòng thừa trước khi
+                          lưu vào Supabase.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={aiSavingBulk}
+                        onClick={handleAddEmptyAiDraft}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Thêm dòng</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-[340px] overflow-y-auto preview-scroll pr-1">
+                      {aiDrafts.map((row, idx) => (
+                        <div
+                          key={row.id}
+                          className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2 py-0.5 rounded bg-[#0F291E] text-[#FDE68A] font-mono text-[10px] font-bold">
+                              #{idx + 1}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={aiSavingBulk}
+                              onClick={() => handleRemoveAiDraft(row.id)}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Xóa</span>
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+                            <div className="sm:col-span-5">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Tên sản phẩm *
+                              </label>
+                              <input
+                                type="text"
+                                value={row.name}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'name', e.target.value)
+                                }
+                                placeholder="Tên sản phẩm"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900"
+                              />
+                            </div>
+                            <div className="sm:col-span-3">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Giá bán (VNĐ) *
+                              </label>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                value={row.price}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'price', e.target.value)
+                                }
+                                placeholder="390000"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono font-bold text-slate-900 tabular-nums"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Giá gốc (nếu sale)
+                              </label>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                value={row.originalPrice}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'originalPrice', e.target.value)
+                                }
+                                placeholder="450000"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-600 tabular-nums"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Danh mục
+                              </label>
+                              <input
+                                type="text"
+                                value={row.category}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'category', e.target.value)
+                                }
+                                placeholder="Áo khoác"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800"
+                              />
+                            </div>
+                            <div className="sm:col-span-5">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Size / Màu sắc (phân cách bằng dấu phẩy)
+                              </label>
+                              <input
+                                type="text"
+                                value={row.variants}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'variants', e.target.value)
+                                }
+                                placeholder="S, M, L, Kem"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800"
+                              />
+                            </div>
+                            <div className="sm:col-span-7">
+                              <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
+                                Mô tả ngắn
+                              </label>
+                              <input
+                                type="text"
+                                value={row.description}
+                                onChange={(e) =>
+                                  handleUpdateAiDraft(row.id, 'description', e.target.value)
+                                }
+                                placeholder="Chất liệu, phom dáng..."
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-700"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-slate-100">
+                      <button
+                        type="button"
+                        disabled={aiSavingBulk}
+                        onClick={() => setAiDrafts([])}
+                        className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        Xóa bảng tạm
+                      </button>
+                      <button
+                        type="button"
+                        disabled={aiSavingBulk}
+                        onClick={() => void handleSaveAiBulk()}
+                        className="btn-shine inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-sm font-bold cursor-pointer shadow-sm disabled:opacity-60"
+                      >
+                        {aiSavingBulk ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin text-[#FDE68A]" />
+                            <span>Đang lưu hàng loạt vào Supabase...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-[#86EFAC]" />
+                            <span>Lưu hàng loạt {aiDrafts.length} sản phẩm vào cửa hàng</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

@@ -16,8 +16,12 @@ import {
   Search,
   Shield,
   ShieldAlert,
+  Sparkles,
   Trash2,
   Users,
+  Globe,
+  Flame,
+  Minus,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, type DemoRequestRow, type ProfileRow } from '../lib/supabase';
@@ -43,6 +47,13 @@ import {
   type ManagedAccountRecord,
 } from '../lib/tierSystem';
 import { OWNER_DEMO_EMAIL, normalizeVnPhoneDigits } from '../lib/leadEmail';
+import {
+  saveSiteSettings,
+  SUPABASE_SITE_SETTINGS_SQL,
+  useSiteSettings,
+  type SiteSettings,
+  type ThemeMode,
+} from '../config/siteConfig';
 
 interface AdminDashboardViewProps {
   onBackHome: () => void;
@@ -115,9 +126,16 @@ export function AdminDashboardView({ onBackHome, onOpenAuth }: AdminDashboardVie
   const [mutatingId, setMutatingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Settings state (Bank VietQR + SQL)
+  // Settings state (Site Config + Bank VietQR + SQL)
+  const { settings: liveSiteSettings } = useSiteSettings();
+  const [siteForm, setSiteForm] = useState<SiteSettings>(() => liveSiteSettings);
+  const [savingSiteSettings, setSavingSiteSettings] = useState(false);
   const [bankForm, setBankForm] = useState<BankTransferConfig>(() => getBankConfig());
   const [copiedSql, setCopiedSql] = useState(false);
+
+  useEffect(() => {
+    setSiteForm(liveSiteSettings);
+  }, [liveSiteSettings]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -345,10 +363,47 @@ export function AdminDashboardView({ onBackHome, onOpenAuth }: AdminDashboardVie
     showToast('Đã lưu thông tin tài khoản ngân hàng & mã VietQR mới!');
   };
 
+  const handleSaveSiteConfig = async (e?: FormEvent, overrideNext?: SiteSettings) => {
+    e?.preventDefault();
+    const target = overrideNext ?? siteForm;
+    setSavingSiteSettings(true);
+    try {
+      const result = await saveSiteSettings(target);
+      setSiteForm(result.settings);
+      if (result.syncedToSupabase) {
+        showToast('Đã lưu & đồng bộ cấu hình Website (Theme / Ưu đãi / Thương hiệu) lên Supabase!');
+      } else {
+        showToast(
+          'Đã áp dụng cấu hình trên máy này! Chạy SQL bên dưới trong Supabase để đồng bộ mọi thiết bị.',
+        );
+      }
+    } finally {
+      setSavingSiteSettings(false);
+    }
+  };
+
+  const handleToggleThemeMode = async (mode: ThemeMode) => {
+    const next: SiteSettings = { ...siteForm, themeMode: mode };
+    setSiteForm(next);
+    await handleSaveSiteConfig(undefined, next);
+  };
+
+  const handleDecrementPromoSlot = async () => {
+    const nextSlots = Math.max(0, siteForm.promo.promoRemainingSlots - 1);
+    const next: SiteSettings = {
+      ...siteForm,
+      promo: { ...siteForm.promo, promoRemainingSlots: nextSlots },
+    };
+    setSiteForm(next);
+    await handleSaveSiteConfig(undefined, next);
+  };
+
+  const combinedSqlScript = `${SUPABASE_ADMIN_SQL_SCRIPT}\n\n${SUPABASE_SITE_SETTINGS_SQL}`;
+
   const handleCopySql = () => {
-    navigator.clipboard?.writeText(SUPABASE_ADMIN_SQL_SCRIPT).catch(() => {});
+    navigator.clipboard?.writeText(combinedSqlScript).catch(() => {});
     setCopiedSql(true);
-    showToast('Đã sao chép đoạn SQL thiết lập Admin cho Supabase.');
+    showToast('Đã sao chép trọn bộ SQL Admin + Site Settings cho Supabase.');
     window.setTimeout(() => setCopiedSql(false), 2200);
   };
 
@@ -921,120 +976,458 @@ export function AdminDashboardView({ onBackHome, onOpenAuth }: AdminDashboardVie
         {/* TAB 3: CÀI ĐẶT NGÂN HÀNG VIETQR & ĐỒNG BỘ SQL SUPABASE          */}
         {/* =============================================================== */}
         {activeTab === 'settings' && (
-          <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left: Editable Bank Transfer Info for Direct Web Payment */}
+          <div className="p-4 sm:p-6 space-y-6">
+            {/* TOP FULL-WIDTH CARD: Site Mode (Evergreen/Christmas), Founding Shop Slots & Brand Config */}
             <form
-              onSubmit={handleSaveBankConfig}
-              className="lg:col-span-6 rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-5 space-y-4"
+              onSubmit={(e) => void handleSaveSiteConfig(e)}
+              className="rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-5 space-y-5"
             >
-              <div className="flex items-center gap-2.5">
-                <Landmark className="w-5 h-5 text-[#991B1B]" />
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#141A17]">
-                    Tài khoản Ngân hàng nhận chuyển khoản VietQR
-                  </h3>
-                  <p className="text-xs text-[#5C6661]">
-                    Hiển thị trực tiếp khi khách chọn Cách 2 (Chuyển khoản trên Web).
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-bold text-[#141A17] mb-1">
-                    Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB)
-                  </label>
-                  <input
-                    type="text"
-                    value={bankForm.bankCode}
-                    onChange={(e) => setBankForm((prev) => ({ ...prev, bankCode: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm font-mono uppercase"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-[#141A17] mb-1">Tên ngân hàng hiển thị</label>
-                  <input
-                    type="text"
-                    value={bankForm.bankName}
-                    onChange={(e) => setBankForm((prev) => ({ ...prev, bankName: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-[#141A17] mb-1">Số tài khoản</label>
-                  <input
-                    type="text"
-                    value={bankForm.accountNumber}
-                    onChange={(e) =>
-                      setBankForm((prev) => ({ ...prev, accountNumber: e.target.value }))
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-[#141A17] mb-1">Tên chủ tài khoản</label>
-                  <input
-                    type="text"
-                    value={bankForm.accountHolder}
-                    onChange={(e) =>
-                      setBankForm((prev) => ({ ...prev, accountHolder: e.target.value }))
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm uppercase"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 pt-1">
-                <img
-                  src={buildVietQrImageUrl(bankForm, 149000, 'WS PRO DEMO')}
-                  alt="Xem trước mã VietQR"
-                  referrerPolicy="no-referrer"
-                  className="w-24 h-24 rounded-xl border border-[#E5DDD2] bg-white object-contain p-1 shrink-0"
-                />
-                <div className="space-y-2 flex-1">
-                  <p className="text-xs text-[#4A5550]">
-                    Mã QR mẫu tự động cập nhật theo thông tin bạn nhập. Bấm Lưu để áp dụng ngay cho
-                    cổng thanh toán trên Web.
-                  </p>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs font-bold cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5 text-[#FDE68A]" />
-                    <span>Lưu cấu hình ngân hàng</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-
-            {/* Right: 1-Click Supabase SQL Helper for Full Cross-Device Sync */}
-            <div className="lg:col-span-6 rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Database className="w-5 h-5 text-[#0F291E]" />
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5DDD2]">
+                <div className="flex items-center gap-2.5">
+                  <Sparkles className="w-5 h-5 text-[#991B1B]" />
                   <div>
                     <h3 className="text-sm sm:text-base font-bold text-[#141A17]">
-                      SQL đồng bộ đa thiết bị trên Supabase
+                      Cấu hình Giao diện Mùa vụ (Evergreen), Ưu đãi Mở bán &amp; Tên miền Thương hiệu
                     </h3>
                     <p className="text-xs text-[#5C6661]">
-                      Chạy 1 lần trong Supabase SQL Editor để lưu cột hạng &amp; ảnh đại diện trên DB.
+                      Đổi 1 chạm ở đây sẽ cập nhật đồng bộ toàn bộ Header, Hero, Footer, Bảng giá,
+                      Form và Modal thanh toán.
                     </p>
                   </div>
                 </div>
 
                 <button
-                  type="button"
-                  onClick={handleCopySql}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F291E] text-[#FDE68A] text-xs font-bold cursor-pointer shrink-0"
+                  type="submit"
+                  disabled={savingSiteSettings}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
-                  {copiedSql ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedSql ? 'Đã chép' : 'Chép SQL'}</span>
+                  {savingSiteSettings ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FDE68A]" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5 text-[#FDE68A]" />
+                  )}
+                  <span>Lưu cấu hình toàn Web</span>
                 </button>
               </div>
 
-              <pre className="rounded-xl bg-[#0C2219] text-[#FBF9F5] p-3.5 text-[11px] font-mono overflow-x-auto max-h-64 preview-scroll leading-relaxed">
-                {SUPABASE_ADMIN_SQL_SCRIPT}
-              </pre>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {/* 1. Theme Mode 1-Click Switch */}
+                <div className="lg:col-span-4 rounded-xl bg-white border border-[#E5DDD2] p-4 space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F291E]">
+                    1. Chế độ giao diện toàn trang
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <button
+                      type="button"
+                      disabled={savingSiteSettings}
+                      onClick={() => void handleToggleThemeMode('evergreen')}
+                      className={`text-left px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+                        siteForm.themeMode === 'evergreen'
+                          ? 'bg-[#0F291E] text-white border-[#0F291E] shadow-xs'
+                          : 'bg-[#FCF9F4] text-[#2A332E] border-[#E5DDD2] hover:border-[#0F291E]/40'
+                      }`}
+                    >
+                      <div className="font-bold flex items-center justify-between gap-2">
+                        <span>Evergreen (Chuyên nghiệp quanh năm)</span>
+                        {siteForm.themeMode === 'evergreen' && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#D4A03E] text-[#0F291E] text-[10px] font-extrabold">
+                            Đang bật
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`mt-1 text-[11px] leading-relaxed ${
+                          siteForm.themeMode === 'evergreen' ? 'text-white/75' : 'text-[#5C6661]'
+                        }`}
+                      >
+                        Tắt tuyết rơi, ẩn cây thông &amp; dây đèn LED, dùng viền champagne tối giản
+                        chuẩn SaaS B2B.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={savingSiteSettings}
+                      onClick={() => void handleToggleThemeMode('christmas_2026')}
+                      className={`text-left px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+                        siteForm.themeMode === 'christmas_2026'
+                          ? 'bg-[#991B1B] text-white border-[#991B1B] shadow-xs'
+                          : 'bg-[#FCF9F4] text-[#2A332E] border-[#E5DDD2] hover:border-[#991B1B]/40'
+                      }`}
+                    >
+                      <div className="font-bold flex items-center justify-between gap-2">
+                        <span>Christmas 2026 (Mùa lễ hội)</span>
+                        {siteForm.themeMode === 'christmas_2026' && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#FDE68A] text-[#7F1D1D] text-[10px] font-extrabold">
+                            Đang bật
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`mt-1 text-[11px] leading-relaxed ${
+                          siteForm.themeMode === 'christmas_2026'
+                            ? 'text-white/80'
+                            : 'text-[#5C6661]'
+                        }`}
+                      >
+                        Bật hiệu ứng tuyết rơi, Bé Pet Cây Thông &amp; dây đèn trang trí trên trang
+                        chủ (trang AI Chatbot vẫn luôn giữ B2B sạch).
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Founding Shop Promo Counter */}
+                <div className="lg:col-span-4 rounded-xl bg-white border border-[#E5DDD2] p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#991B1B]">
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>2. Suất Founding Shop (50k)</span>
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#141A17] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={siteForm.promo.promoEnabled}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            promo: { ...prev.promo, promoEnabled: e.target.checked },
+                          }))
+                        }
+                        className="rounded border-[#D8CEBF] accent-[#991B1B]"
+                      />
+                      <span>Bật ưu đãi</span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-1">
+                        Suất còn lại
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={0}
+                          max={siteForm.promo.promoTotalSlots}
+                          value={siteForm.promo.promoRemainingSlots}
+                          onChange={(e) =>
+                            setSiteForm((prev) => ({
+                              ...prev,
+                              promo: {
+                                ...prev.promo,
+                                promoRemainingSlots: Math.max(0, Number(e.target.value) || 0),
+                              },
+                            }))
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-sm font-mono font-bold tabular-nums"
+                        />
+                        <button
+                          type="button"
+                          disabled={savingSiteSettings || siteForm.promo.promoRemainingSlots <= 0}
+                          onClick={() => void handleDecrementPromoSlot()}
+                          title="Trừ ngay 1 suất khi chốt khách"
+                          className="px-2.5 py-2 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#991B1B] text-xs font-bold inline-flex items-center gap-0.5 cursor-pointer disabled:opacity-40 shrink-0"
+                        >
+                          <Minus className="w-3 h-3" />
+                          <span>1</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-1">Tổng suất</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={500}
+                        value={siteForm.promo.promoTotalSlots}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            promo: {
+                              ...prev.promo,
+                              promoTotalSlots: Math.max(1, Number(e.target.value) || 10),
+                            },
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-sm font-mono tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-1">
+                        Giá ưu đãi (đ)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1000}
+                        value={siteForm.promo.promoPrice}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            promo: {
+                              ...prev.promo,
+                              promoPrice: Math.max(0, Number(e.target.value) || 0),
+                            },
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-1">
+                        Giá gốc Pro (đ)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1000}
+                        value={siteForm.promo.regularProPrice}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            promo: {
+                              ...prev.promo,
+                              regularProPrice: Math.max(0, Number(e.target.value) || 0),
+                            },
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono tabular-nums"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#5C6661] leading-relaxed">
+                    Khi số suất còn lại về <strong>0</strong> hoặc tắt ưu đãi, toàn bộ banner và
+                    modal thanh toán sẽ tự chuyển về giá chuẩn{' '}
+                    {siteForm.promo.regularProPrice.toLocaleString('vi-VN')}đ/tháng.
+                  </p>
+                </div>
+
+                {/* 3. Centralized Brand / Domain Variables */}
+                <div className="lg:col-span-4 rounded-xl bg-white border border-[#E5DDD2] p-4 space-y-2.5 text-xs">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#0F291E]">
+                    <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>3. Tên miền &amp; Thương hiệu</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-0.5">
+                        Tên miền hiển thị (thay .vercel.app)
+                      </label>
+                      <input
+                        type="text"
+                        value={siteForm.brand.domainDisplay}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            brand: { ...prev.brand, domainDisplay: e.target.value },
+                          }))
+                        }
+                        placeholder="webstore.vn"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-0.5">
+                        Email hỗ trợ / nhận phiếu
+                      </label>
+                      <input
+                        type="email"
+                        value={siteForm.brand.supportEmail}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            brand: { ...prev.brand, supportEmail: e.target.value },
+                          }))
+                        }
+                        placeholder="support@webstore.vn"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block font-semibold text-[#4A5550] mb-0.5">
+                          Hotline / Zalo
+                        </label>
+                        <input
+                          type="text"
+                          value={siteForm.brand.hotlineDisplay}
+                          onChange={(e) =>
+                            setSiteForm((prev) => ({
+                              ...prev,
+                              brand: { ...prev.brand, hotlineDisplay: e.target.value },
+                            }))
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-[#4A5550] mb-0.5">
+                          Đuôi link phụ
+                        </label>
+                        <input
+                          type="text"
+                          value={siteForm.brand.subdomainSuffix}
+                          onChange={(e) =>
+                            setSiteForm((prev) => ({
+                              ...prev,
+                              brand: { ...prev.brand, subdomainSuffix: e.target.value },
+                            }))
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-[#4A5550] mb-0.5">
+                        Link Zalo OA / Zalo cá nhân
+                      </label>
+                      <input
+                        type="url"
+                        value={siteForm.brand.zaloUrl}
+                        onChange={(e) =>
+                          setSiteForm((prev) => ({
+                            ...prev,
+                            brand: { ...prev.brand, zaloUrl: e.target.value },
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8CEBF] bg-white text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left: Editable Bank Transfer Info for Direct Web Payment */}
+              <form
+                onSubmit={handleSaveBankConfig}
+                className="lg:col-span-6 rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-5 space-y-4"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Landmark className="w-5 h-5 text-[#991B1B]" />
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[#141A17]">
+                      Tài khoản Ngân hàng nhận chuyển khoản VietQR
+                    </h3>
+                    <p className="text-xs text-[#5C6661]">
+                      Hiển thị trực tiếp khi khách chọn Cách 2 (Chuyển khoản trên Web).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="block font-bold text-[#141A17] mb-1">
+                      Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB)
+                    </label>
+                    <input
+                      type="text"
+                      value={bankForm.bankCode}
+                      onChange={(e) =>
+                        setBankForm((prev) => ({ ...prev, bankCode: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm font-mono uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#141A17] mb-1">
+                      Tên ngân hàng hiển thị
+                    </label>
+                    <input
+                      type="text"
+                      value={bankForm.bankName}
+                      onChange={(e) =>
+                        setBankForm((prev) => ({ ...prev, bankName: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#141A17] mb-1">Số tài khoản</label>
+                    <input
+                      type="text"
+                      value={bankForm.accountNumber}
+                      onChange={(e) =>
+                        setBankForm((prev) => ({ ...prev, accountNumber: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#141A17] mb-1">Tên chủ tài khoản</label>
+                    <input
+                      type="text"
+                      value={bankForm.accountHolder}
+                      onChange={(e) =>
+                        setBankForm((prev) => ({ ...prev, accountHolder: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-[#D8CEBF] bg-white text-sm uppercase"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 pt-1">
+                  <img
+                    src={buildVietQrImageUrl(bankForm, 149000, 'WS PRO DEMO')}
+                    alt="Xem trước mã VietQR"
+                    referrerPolicy="no-referrer"
+                    className="w-24 h-24 rounded-xl border border-[#E5DDD2] bg-white object-contain p-1 shrink-0"
+                  />
+                  <div className="space-y-2 flex-1">
+                    <p className="text-xs text-[#4A5550]">
+                      Mã QR mẫu tự động cập nhật theo thông tin bạn nhập. Bấm Lưu để áp dụng ngay
+                      cho cổng thanh toán trên Web.
+                    </p>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5 text-[#FDE68A]" />
+                      <span>Lưu cấu hình ngân hàng</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {/* Right: 1-Click Supabase SQL Helper for Full Cross-Device Sync */}
+              <div className="lg:col-span-6 rounded-2xl bg-[#FCF9F4] border border-[#E5DDD2] p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Database className="w-5 h-5 text-[#0F291E]" />
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#141A17]">
+                        SQL đồng bộ đa thiết bị trên Supabase
+                      </h3>
+                      <p className="text-xs text-[#5C6661]">
+                        Chạy 1 lần trong Supabase SQL Editor để tạo bảng site_settings, cột hạng
+                        &amp; RPC rate-limit.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopySql}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F291E] text-[#FDE68A] text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    {copiedSql ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedSql ? 'Đã chép' : 'Chép SQL'}</span>
+                  </button>
+                </div>
+
+                <pre className="rounded-xl bg-[#0C2219] text-[#FBF9F5] p-3.5 text-[11px] font-mono overflow-x-auto max-h-64 preview-scroll leading-relaxed">
+                  {combinedSqlScript}
+                </pre>
+              </div>
             </div>
           </div>
         )}

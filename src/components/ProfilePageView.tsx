@@ -37,8 +37,10 @@ import {
 } from '../lib/tierSystem';
 import { formatVND } from '../data/templates';
 import { ChristmasLedGarland } from './ChristmasLedGarland';
+import type { ThemeMode } from '../config/siteConfig';
 
 interface ProfilePageViewProps {
+  themeMode?: ThemeMode;
   onBackHome: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
   onOpenShopDashboard: () => void;
@@ -64,6 +66,7 @@ function formatShortDate(raw: string | undefined): string {
 }
 
 export function ProfilePageView({
+  themeMode = 'evergreen',
   onBackHome,
   onOpenAuth,
   onOpenShopDashboard,
@@ -323,22 +326,24 @@ export function ProfilePageView({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setLedEnabled((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FDF6E7] border border-[#E5DDD2] text-[#4A5550] text-xs font-semibold transition-colors cursor-pointer"
-          >
-            <Lightbulb
-              className={`w-3.5 h-3.5 ${ledEnabled ? 'text-amber-500' : 'text-[#8A837A]'}`}
-            />
-            <span>Đèn LED Giáng Sinh: {ledEnabled ? 'Bật' : 'Tắt'}</span>
-          </button>
+          {themeMode === 'christmas_2026' && (
+            <button
+              type="button"
+              onClick={() => setLedEnabled((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FDF6E7] border border-[#E5DDD2] text-[#4A5550] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Lightbulb
+                className={`w-3.5 h-3.5 ${ledEnabled ? 'text-amber-500' : 'text-[#8A837A]'}`}
+              />
+              <span>Đèn LED Giáng Sinh: {ledEnabled ? 'Bật' : 'Tắt'}</span>
+            </button>
+          )}
 
           {isAdmin && (
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-[#FDE68A] text-xs font-bold transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-[#FDE68A] text-xs font-bold transition-colors cursor-pointer shadow-xs"
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Trang Quản Trị Admin</span>
@@ -347,56 +352,57 @@ export function ProfilePageView({
         </div>
       </div>
 
-      {/* Professional Account Hero Cover Banner with Tier Luxury Frame + Christmas LED Garland */}
+      {/* Professional Account Hero Cover Banner — Luxury Minimalist SaaS 1.5px Border */}
       <div
-        className={`rounded-[24px] mb-6 sm:mb-8 transition-all duration-300 ${
-          accountTier === 'free' ? 'p-[1.5px] holiday-border-gradient shadow-[0_24px_60px_-28px_rgba(15,41,30,0.3)]' : `p-[2.5px] ${tierInfo.frameClass}`
-        }`}
+        className={`rounded-[22px] mb-6 sm:mb-8 p-[1.5px] transition-all duration-300 ${tierInfo.frameClass}`}
       >
-        <div className="rounded-[21.5px] overflow-hidden bg-white">
-          {/* Dynamic Tier Cover Header with Graceful LED Lights */}
+        <div className="rounded-[20.5px] overflow-hidden bg-white">
+          {/* Dynamic Tier Cover Header */}
           <div
-            className={`relative bg-gradient-to-r ${tierInfo.coverGradientClass} px-5 sm:px-8 pt-10 pb-14 sm:pt-12 sm:pb-16 text-white overflow-hidden`}
+            className={`relative bg-gradient-to-r ${tierInfo.coverGradientClass} px-5 sm:px-8 pt-9 pb-14 sm:pt-11 sm:pb-16 text-white overflow-hidden`}
           >
-            {/* Clean Christmas LED Garland draped along top edge */}
-            <ChristmasLedGarland
-              enabled={ledEnabled}
-              className="absolute top-0 left-0 right-0 z-10"
-            />
+            {/* Seasonal LED Garland only when Christmas 2026 mode is explicitly active */}
+            {themeMode === 'christmas_2026' && (
+              <ChristmasLedGarland
+                enabled={ledEnabled}
+                className="absolute top-0 left-0 right-0 z-10"
+              />
+            )}
 
             {accountTier === 'ssvip' && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FDE68A]/80 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4A03E]/70 to-transparent"
               />
             )}
 
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -top-16 right-8 w-64 h-64 rounded-full blur-3xl ${
+              className={`pointer-events-none absolute -top-20 right-10 w-64 h-64 rounded-full blur-3xl ${
                 accountTier === 'ssvip'
-                  ? 'bg-[#D4A03E]/26'
+                  ? 'bg-[#D4A03E]/16'
                   : accountTier === 'svip'
-                    ? 'bg-white/10'
+                    ? 'bg-white/6'
                     : accountTier === 'pro'
-                      ? 'bg-[#EF4444]/24'
-                      : 'bg-[#D4A03E]/16'
+                      ? 'bg-[#E11D48]/14'
+                      : 'bg-[#D4A03E]/10'
               }`}
             />
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p
                   className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${
-                    accountTier === 'svip' ? 'text-zinc-300' : 'text-[#FDE68A]'
+                    accountTier === 'svip' ? 'text-zinc-300' : 'text-[#E7C675]'
                   }`}
                 >
-                  Trang cá nhân · {tierInfo.frameLabel} · Mùa Giáng Sinh
+                  Trang cá nhân · {tierInfo.frameLabel}
+                  {themeMode === 'christmas_2026' ? ' · Mùa Giáng Sinh' : ''}
                 </p>
                 <h1 className="mt-1 text-xl sm:text-3xl font-bold tracking-tight">
                   Xin chào,{' '}
                   <span
                     className={`font-holiday-serif italic ${
-                      accountTier === 'svip' ? 'text-white' : 'text-[#FDE68A]'
+                      accountTier === 'svip' ? 'text-white' : 'text-[#F6E2B3]'
                     }`}
                   >
                     {displayName}

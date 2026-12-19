@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { SectionHeader } from './SectionHeader';
-import { CONTACT_CHANNELS } from './FloatingZaloButton';
+import { useSiteSettings } from '../config/siteConfig';
 
 export type BillingCycle = '1m' | '6m' | '1y';
 
@@ -41,18 +41,21 @@ export function PricingSection({
   onSelectPackage,
   onOpenPaymentUpgrade,
 }: PricingSectionProps) {
+  const { brand, promo, promoActive } = useSiteSettings();
   // Default to 6 months so all 4 tiers show clear pricing immediately on load
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('6m');
   const [mobilePlanIdx, setMobilePlanIdx] = useState<number>(1); // Default to featured Pro plan
 
   const proPriceMeta = {
     '1m': {
-      price: '149.000đ',
+      price: `${promo.regularProPrice.toLocaleString('vi-VN')}đ`,
       unit: '/ tháng',
       original: null as string | null,
-      note: 'Chỉ ~5.000đ/ngày · Trải nghiệm trọn vẹn dịch vụ, không ràng buộc',
-      formSummary: 'Chu kỳ 1 tháng (149.000đ/tháng · Ưu đãi mở bán 50.000đ tháng đầu)',
-      mobileTab: '149K',
+      note: 'Chỉ ~5.000đ/ngày · Gia hạn thủ công từng kỳ, không ràng buộc',
+      formSummary: promoActive
+        ? `Chu kỳ 1 tháng (${promo.regularProPrice.toLocaleString('vi-VN')}đ/tháng · Suất Tiên Phong ${promo.promoPrice.toLocaleString('vi-VN')}đ tháng đầu)`
+        : `Chu kỳ 1 tháng (${promo.regularProPrice.toLocaleString('vi-VN')}đ/tháng)`,
+      mobileTab: `${Math.round(promo.regularProPrice / 1000)}K`,
     },
     '6m': {
       price: '790.000đ',
@@ -66,7 +69,7 @@ export function PricingSection({
       price: '1.490.000đ',
       unit: '/ năm',
       original: '1.788.000đ',
-      note: 'Chỉ ~124.000đ/tháng · Tiết kiệm 298.000đ + Tặng tên miền .com năm đầu',
+      note: 'Tặng miễn phí tên miền .com năm đầu (gia hạn năm 2 theo giá gốc nhà cung cấp)',
       formSummary: 'Chu kỳ 1 năm (1.490.000đ / năm — Tặng tên miền .com năm đầu)',
       mobileTab: '1,49Tr',
     },
@@ -141,11 +144,11 @@ export function PricingSection({
             Hạng Free (Khởi Đầu)
           </h3>
           <span className="text-[11px] font-semibold text-[#14532D] bg-[#ECFDF5] border border-[#166534]/20 px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
-            Miễn phí 12 mẫu
+            3 mẫu cơ bản 0đ
           </span>
         </div>
         <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
-          Trải nghiệm miễn phí 12 mẫu website đa ngành trước khi nâng hạng.
+          Dùng ngay 3 mẫu cơ bản (F1–F3) và chạy thử tương tác miễn phí trọn bộ 14 mẫu.
         </p>
 
         <div className="mt-4 pb-4 border-b border-[#EAE2D7]">
@@ -162,21 +165,21 @@ export function PricingSection({
         <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#2E3833]">
           <li className="flex items-start gap-2">
             <Check className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Mở miễn phí 12 mẫu thực tế (F1–F3, A1–B2, P1–P5)</span>
+            <span>Sử dụng 3 mẫu cơ bản: F1 (Portfolio), F2 (Gia sư), F3 (Menu nhỏ)</span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Hỗ trợ dựng mẫu &amp; hướng dẫn tự quản lý</span>
+            <span>Chạy thử Demo tương tác toàn bộ 14 mẫu thực tế</span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" strokeWidth={2.4} />
             <span>
-              Link <span className="font-mono font-semibold text-[#141A17]">tenshop.webdepshop.vn</span> + SSL
+              Link phụ <span className="font-mono font-semibold text-[#141A17]">tenshop.{brand.subdomainSuffix}</span> + SSL
             </span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" strokeWidth={2.4} />
-            <span>Nút chốt tư vấn trực tiếp qua Zalo</span>
+            <span>Chốt tư vấn &amp; nhận đơn trực tiếp qua Zalo</span>
           </li>
         </ul>
       </div>
@@ -186,7 +189,7 @@ export function PricingSection({
         onClick={() =>
           onSelectPackage(
             'Gói Khởi Đầu (Free · 0đ)',
-            'Đăng ký Gói Khởi Đầu (Hạng Free 0đ) — Đường dẫn phụ tenshop.webdepshop.vn',
+            `Đăng ký Gói Khởi Đầu (Hạng Free 0đ — 3 mẫu cơ bản F1–F3) — Link phụ tenshop.${brand.subdomainSuffix}`,
           )
         }
         className="mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#0F3F22] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs"
@@ -198,25 +201,25 @@ export function PricingSection({
   );
 
   const tier1Card = (
-    <div className="h-full p-[2.5px] rounded-2xl tier-frame-pro">
-      <div className="h-full rounded-[13.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
+    <div className="h-full p-[1.5px] rounded-2xl tier-frame-pro">
+      <div className="h-full rounded-[14.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-base sm:text-[17px] font-bold text-[#141A17] leading-snug">
               Hạng Pro (Tiêu Chuẩn)
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white bg-gradient-to-r from-[#DC2626] to-[#991B1B] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 shadow-xs">
-              <Sparkles className="w-3 h-3 text-[#FDE68A]" />
-              <span>Khung Đỏ · Pro</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#9F1239] bg-[#FFF5F5] border border-[#E11D48]/30 px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
+              <Sparkles className="w-3 h-3 text-[#BE123C]" />
+              <span>Phổ biến · Pro</span>
             </span>
           </div>
           <p className="mt-2 text-xs text-[#4A5550] leading-relaxed">
-            Mở khóa 2 mẫu Flagship P6 &amp; P7 + khung viền Đỏ Ruby nổi bật.
+            Mở khóa toàn bộ 14 mẫu (gồm Flagship P6 &amp; P7), giỏ hàng &amp; VietQR 0% phí sàn.
           </p>
 
-          <div className="mt-4 pb-4 border-b border-red-100">
+          <div className="mt-4 pb-4 border-b border-rose-100">
             <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
-              <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#B91C1C]">
+              <span className="text-2xl sm:text-[1.85rem] font-bold tracking-tight text-[#9F1239]">
                 {proPriceMeta.price}
               </span>
               <span className="text-xs sm:text-sm font-medium text-[#5C6661]">
@@ -230,33 +233,38 @@ export function PricingSection({
               {proPriceMeta.note}
             </p>
 
-            {/* Opening Promo Banner */}
-            <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-[11px] font-semibold text-[#B91C1C]">
-              <Flame className="w-3.5 h-3.5 shrink-0 text-[#DC2626]" />
-              <span>10 shop đầu chỉ 50.000đ tháng đầu</span>
-            </div>
+            {/* Real Founding Shop Counter — auto-hides when 0 remaining or disabled */}
+            {promoActive && (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF5F5] border border-[#E11D48]/30 text-[11px] font-semibold text-[#9F1239] tabular-nums">
+                <Flame className="w-3.5 h-3.5 shrink-0 text-[#BE123C]" />
+                <span>
+                  Suất Shop Tiên Phong: Còn {promo.promoRemainingSlots}/{promo.promoTotalSlots} suất —{' '}
+                  {promo.promoPrice.toLocaleString('vi-VN')}đ tháng đầu
+                </span>
+              </div>
+            )}
           </div>
 
           <ul className="mt-4 space-y-2 text-xs sm:text-[13px] text-[#2E3833]">
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Mở khóa trọn bộ 14 mẫu gồm P6 (KOVA) &amp; P7 (VERA)</span>
+              <Check className="w-4 h-4 text-[#BE123C] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Mở khóa trọn bộ 14 mẫu gồm 9 mẫu Pro &amp; 2 mẫu Flagship P6, P7</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Kết nối tên miền riêng (Tặng .com gói 1 năm)</span>
+              <Check className="w-4 h-4 text-[#BE123C] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Giỏ hàng &amp; VietQR tự động — 0% phí sàn</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Lưu trữ sản phẩm &amp; đơn hàng tự động</span>
+              <Check className="w-4 h-4 text-[#BE123C] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Kết nối tên miền riêng (Gói 1 năm tặng .com năm đầu, năm 2 gia hạn theo giá gốc)</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Giỏ hàng, VietQR tự động &amp; chốt Zalo</span>
+              <Check className="w-4 h-4 text-[#BE123C] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Nhập sản phẩm hàng loạt bằng AI &amp; nén ảnh WebP tự động</span>
             </li>
             <li className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" strokeWidth={2.4} />
-              <span>Khung hồ sơ &amp; huy hiệu viền Đỏ Ruby riêng biệt</span>
+              <Check className="w-4 h-4 text-[#BE123C] shrink-0 mt-0.5" strokeWidth={2.4} />
+              <span>Huy hiệu Ruby Minimal &amp; quản lý đơn hàng tập trung</span>
             </li>
           </ul>
         </div>
@@ -271,7 +279,7 @@ export function PricingSection({
                   `Đăng ký Hạng Pro (Tiêu Chuẩn) — ${proPriceMeta.formSummary}`,
                 )
           }
-          className="btn-shine mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#991B1B] hover:from-[#B91C1C] hover:to-[#7F1D1D] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
+          className="btn-shine mt-5 sm:mt-7 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#9F1239] hover:bg-[#881337] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
         >
           <span>Nâng hạng Pro ngay</span>
           <ArrowRight className="w-4 h-4 shrink-0 text-[#FDE68A]" />
@@ -281,8 +289,8 @@ export function PricingSection({
   );
 
   const tier2Card = (
-    <div className="h-full p-[2.5px] rounded-2xl tier-frame-svip">
-      <div className="h-full rounded-[13.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
+    <div className="h-full p-[1.5px] rounded-2xl tier-frame-svip">
+      <div className="h-full rounded-[14.5px] bg-white p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-base sm:text-[17px] font-bold text-[#09090B] leading-snug">
@@ -610,12 +618,12 @@ export function PricingSection({
                         Cách 1: Thanh toán qua Zalo trực tiếp
                       </p>
                       <p className="text-xs text-[#5C6661]">
-                        Zalo kỹ thuật: <strong className="font-mono text-[#0068FF]">{CONTACT_CHANNELS.phoneDisplay}</strong>
+                        Zalo kỹ thuật: <strong className="font-mono text-[#0068FF]">{brand.hotlineDisplay}</strong>
                       </p>
                     </div>
                   </div>
                   <ol className="space-y-1.5 text-xs text-[#4A5550] leading-relaxed list-decimal list-inside">
-                    <li>Nhắn Zalo <strong>{CONTACT_CHANNELS.phoneDisplay}</strong> kèm email tài khoản &amp; gói Pro / SVIP / SSVIP.</li>
+                    <li>Nhắn Zalo <strong>{brand.hotlineDisplay}</strong> kèm email tài khoản &amp; gói Pro / SVIP / SSVIP.</li>
                     <li>Nhận tư vấn 1:1, xác nhận ưu đãi tháng đầu &amp; nhận thông tin thanh toán.</li>
                     <li>Admin kích hoạt hạng tài khoản ngay sau khi xác nhận giao dịch.</li>
                   </ol>
@@ -623,7 +631,7 @@ export function PricingSection({
 
                 <div className="flex flex-wrap items-center gap-2">
                   <a
-                    href={CONTACT_CHANNELS.zaloUrl}
+                    href={brand.zaloUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0068FF] hover:bg-blue-700 text-white text-xs font-bold transition-colors whitespace-nowrap"
@@ -683,6 +691,16 @@ export function PricingSection({
                   <ArrowRight className="w-3.5 h-3.5 text-[#FDE68A]" />
                 </button>
               </div>
+            </div>
+
+            {/* Prominent Non-Recurring Payment Trust Guarantee right under VietQR */}
+            <div className="rounded-xl bg-[#F4F8F5] border border-[#166534]/25 px-4 py-3 flex items-start gap-2.5 text-xs text-[#14532D]">
+              <ShieldCheck className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
+              <p className="leading-relaxed font-medium">
+                <strong>Cam kết minh bạch:</strong> Thanh toán thủ công từng kỳ qua VietQR — Không
+                lưu thẻ, không tự động trừ tiền. Hoàn tiền 100% trong 7 ngày nếu có lỗi kỹ thuật từ{' '}
+                {brand.brandName}.
+              </p>
             </div>
           </div>
         </ScrollReveal>

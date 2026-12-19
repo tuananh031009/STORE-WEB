@@ -21,8 +21,8 @@ import {
   TIER_META,
 } from '../lib/tierSystem';
 import { formatVND } from '../data/templates';
-import { CONTACT_CHANNELS } from './FloatingZaloButton';
 import { generateLeadTicketCode } from '../lib/leadEmail';
+import { useSiteSettings } from '../config/siteConfig';
 import type { BillingCycle } from './PricingSection';
 
 export type PaidTier = 'pro' | 'svip' | 'ssvip';
@@ -64,6 +64,7 @@ export function PaymentUpgradeModal({
   onClose,
 }: PaymentUpgradeModalProps) {
   const { user, profile, displayName } = useAuth();
+  const { brand, promo, promoActive } = useSiteSettings();
   const [selectedTier, setSelectedTier] = useState<PaidTier>(initialTier);
   const [cycle, setCycle] = useState<BillingCycle>(initialCycle);
   const [method, setMethod] = useState<'zalo' | 'bank'>(initialMethod);
@@ -110,9 +111,14 @@ export function PaymentUpgradeModal({
 
   const effectiveCycle: BillingCycle =
     selectedTier === 'ssvip' && cycle === '1m' ? '6m' : cycle;
-  const amount = getPlanAmount(selectedTier, effectiveCycle);
+  const isFoundingFirstMonth = selectedTier === 'pro' && effectiveCycle === '1m' && promoActive;
+  const amount = isFoundingFirstMonth
+    ? promo.promoPrice
+    : getPlanAmount(selectedTier, effectiveCycle);
   const tierMeta = TIER_META[selectedTier];
-  const cycleText = getCycleLabel(selectedTier, effectiveCycle);
+  const cycleText = isFoundingFirstMonth
+    ? `1 tháng đầu (Suất Tiên Phong còn ${promo.promoRemainingSlots}/${promo.promoTotalSlots})`
+    : getCycleLabel(selectedTier, effectiveCycle);
   const transferContent = `WS ${tierMeta.shortLabel} ${transferCode}`;
   const qrImageUrl = buildVietQrImageUrl(bankConfig, amount, transferContent);
 
@@ -254,7 +260,7 @@ export function PaymentUpgradeModal({
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <a
-                  href={CONTACT_CHANNELS.zaloUrl}
+                  href={brand.zaloUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0068FF] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors"
@@ -370,7 +376,7 @@ export function PaymentUpgradeModal({
                         Cách 1: Thanh toán qua Zalo
                       </p>
                       <p className="text-[11px] text-[#5C6661]">
-                        Nhắn trực tiếp {CONTACT_CHANNELS.phoneDisplay} · Hỗ trợ 1:1
+                        Nhắn trực tiếp {brand.hotlineDisplay} · Hỗ trợ 1:1
                       </p>
                     </div>
                   </button>
@@ -414,7 +420,7 @@ export function PaymentUpgradeModal({
                         </p>
                       </div>
                       <span className="font-mono text-sm font-extrabold text-[#0068FF] bg-white px-3 py-1.5 rounded-xl border border-blue-200 tabular-nums">
-                        {CONTACT_CHANNELS.phoneDisplay}
+                        {brand.hotlineDisplay}
                       </span>
                     </div>
 
@@ -433,7 +439,7 @@ export function PaymentUpgradeModal({
                           2
                         </span>
                         <span>
-                          Bấm nút <strong>Mở Zalo {CONTACT_CHANNELS.phoneDisplay}</strong> và dán tin
+                          Bấm nút <strong>Mở Zalo {brand.hotlineDisplay}</strong> và dán tin
                           nhắn gửi cho kỹ thuật viên Web Store.
                         </span>
                       </li>
@@ -478,13 +484,13 @@ export function PaymentUpgradeModal({
 
                     <div className="flex flex-wrap gap-2">
                       <a
-                        href={CONTACT_CHANNELS.zaloUrl}
+                        href={brand.zaloUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex-1 min-w-[200px] min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0068FF] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors"
                       >
                         <MessageCircle className="w-4 h-4" />
-                        <span>Mở Zalo {CONTACT_CHANNELS.phoneDisplay} ngay</span>
+                        <span>Mở Zalo {brand.hotlineDisplay} ngay</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
@@ -569,10 +575,13 @@ export function PaymentUpgradeModal({
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-[#5C6661] flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                        <span>{bankConfig.branchNote}</span>
-                      </p>
+                      <div className="rounded-xl bg-[#F4F8F5] border border-[#166534]/25 px-3 py-2.5 text-[11px] text-[#14532D] flex items-start gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
+                        <span className="leading-relaxed">
+                          Thanh toán thủ công từng kỳ qua VietQR — Không lưu thẻ, không tự động trừ
+                          tiền. Hoàn tiền 100% trong 7 ngày nếu có lỗi kỹ thuật từ {brand.brandName}.
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}

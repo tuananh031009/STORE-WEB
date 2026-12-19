@@ -18,14 +18,18 @@ import { Footer } from './components/Footer';
 import { FloatingZaloButton } from './components/FloatingZaloButton';
 import { ProfilePageView } from './components/ProfilePageView';
 import { AdminDashboardView } from './components/AdminDashboardView';
+import { ChatbotPage } from './components/chatbot/ChatbotPage';
+import { RobiChatWidget } from './components/robi/RobiChatWidget';
 import { ProAccessGateModal } from './components/ProAccessGateModal';
 import { PaymentUpgradeModal, type PaidTier } from './components/PaymentUpgradeModal';
 import { STORE_TEMPLATES, type StoreTemplate, type TemplateTier } from './data/templates';
 import { useAuth } from './contexts/AuthContext';
+import { useSiteSettings } from './config/siteConfig';
 
 export default function App() {
   const { user, accountTier, canAccessPro } = useAuth();
-  const [activePage, setActivePage] = useState<'home' | 'profile' | 'admin'>('home');
+  const { themeMode, promo, promoActive } = useSiteSettings();
+  const [activePage, setActivePage] = useState<'home' | 'profile' | 'admin' | 'chatbot'>('home');
   const [previewTemplate, setPreviewTemplate] = useState<StoreTemplate | null>(null);
   const [previewInitialProductId, setPreviewInitialProductId] = useState<string | null>(null);
   const [lockedTemplateGate, setLockedTemplateGate] = useState<StoreTemplate | null>(null);
@@ -38,11 +42,11 @@ export default function App() {
   }>({
     open: false,
     tier: 'pro',
-    cycle: '6m',
+    cycle: '1m',
     method: 'bank',
   });
   const [preselectedIndustry, setPreselectedIndustry] = useState<string>('Quần áo sỉ');
-  const [preselectedTemplateCode, setPreselectedTemplateCode] = useState<string>('A1');
+  const [preselectedTemplateCode, setPreselectedTemplateCode] = useState<string>('F1');
   const [preselectedNeed, setPreselectedNeed] = useState<string>(
     'Gói Pro (Tiêu Chuẩn · 149k/tháng)',
   );
@@ -52,6 +56,10 @@ export default function App() {
   const [shopDashboardOpen, setShopDashboardOpen] = useState(false);
   const [productsVersion, setProductsVersion] = useState(0);
   const [snowEnabled, setSnowEnabled] = useState(true);
+
+  const isB2bClean = activePage === 'chatbot';
+  const effectiveThemeMode = isB2bClean ? 'evergreen' : themeMode;
+  const effectiveSnowEnabled = effectiveThemeMode === 'christmas_2026' && snowEnabled;
 
   const handleGoHome = useCallback((sectionId?: string) => {
     setActivePage('home');
@@ -72,6 +80,11 @@ export default function App() {
 
   const handleOpenAdmin = useCallback(() => {
     setActivePage('admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenChatbot = useCallback(() => {
+    setActivePage('chatbot');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -117,14 +130,25 @@ export default function App() {
 
   const handleSelectTemplateForForm = useCallback(
     (industry: string, templateCode?: string, tier?: TemplateTier) => {
+      const matchedTpl = templateCode
+        ? STORE_TEMPLATES.find((t) => t.code === templateCode) ?? null
+        : null;
+      const effectiveTier: TemplateTier = tier ?? matchedTpl?.tier ?? 'free';
+      const requiresPro = effectiveTier === 'pro' || effectiveTier === 'flagship';
+
+      // "Show, Don't Tell": Guests/Free users can preview all 14 demos freely,
+      // but selecting a Pro/Flagship template opens the conversion gate modal.
+      if (requiresPro && !canAccessPro && matchedTpl) {
+        setLockedTemplateGate(matchedTpl);
+        return;
+      }
+
       setPreselectedIndustry(industry);
       if (templateCode) {
         setPreselectedTemplateCode(templateCode);
       }
-      const isProExclusive =
-        tier === 'pro' || templateCode === 'P6' || templateCode === 'P7';
 
-      if (!isProExclusive) {
+      if (!requiresPro) {
         setPreselectedNeed('Gói Khởi Đầu (Free · 0đ)');
         setPreselectedNote(
           templateCode
@@ -135,13 +159,13 @@ export default function App() {
         setPreselectedNeed('Gói Pro (Tiêu Chuẩn · 149k/tháng)');
         setPreselectedNote(
           templateCode
-            ? `Quan tâm mẫu Flagship Hạng Pro+ mã ${templateCode} (${industry}) — Nâng hạng Pro để mở khóa`
+            ? `Quan tâm mẫu ${effectiveTier === 'flagship' ? 'Flagship Pro+' : 'Gói Pro'} mã ${templateCode} (${industry})`
             : '',
         );
       }
       scrollToDemoForm();
     },
-    [scrollToDemoForm],
+    [canAccessPro, scrollToDemoForm],
   );
 
   const handleSelectPackage = useCallback(
@@ -160,18 +184,13 @@ export default function App() {
     setAuthModalOpen(true);
   }, []);
 
+  // All users (including guests & Free) can run interactive preview on ALL 14 templates!
   const handleOpenStorePreview = useCallback(
     (tpl: StoreTemplate, productId: string | null = null) => {
-      if (tpl.tier === 'pro' && !canAccessPro) {
-        setPreviewTemplate(null);
-        setPreviewInitialProductId(null);
-        setLockedTemplateGate(tpl);
-        return;
-      }
       setPreviewInitialProductId(productId);
       setPreviewTemplate(tpl);
     },
-    [canAccessPro],
+    [],
   );
 
   const handleProductsChanged = useCallback(() => {
@@ -179,15 +198,22 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen text-[#141A17] flex flex-col overflow-x-clip">
-      <CursorAura snowEnabled={snowEnabled} />
+    <div
+      data-theme={effectiveThemeMode}
+      data-b2b={isB2bClean ? 'true' : 'false'}
+      className="relative min-h-screen text-[#141A17] flex flex-col overflow-x-clip holiday-snow-canvas"
+    >
+      <CursorAura snowEnabled={effectiveSnowEnabled} />
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar
           activePage={activePage}
+          themeMode={effectiveThemeMode}
+          isB2bClean={isB2bClean}
           onGoHome={handleGoHome}
           onOpenProfile={handleOpenProfile}
           onOpenAdmin={handleOpenAdmin}
+          onOpenChatbot={handleOpenChatbot}
           onNavigateDemo={scrollToDemoForm}
           onNavigatePricing={scrollToPricing}
           onOpenAuth={handleOpenAuth}
@@ -200,15 +226,18 @@ export default function App() {
           onOpenShopDashboard={() => setShopDashboardOpen(true)}
         />
 
-        {/* Main Content: Homepage, Dedicated Personal Profile Page, OR Admin Dashboard */}
+        {/* Main Content: Homepage, AI Chatbot Service, Profile Page, OR Admin Dashboard */}
         <main className="flex-1">
           {activePage === 'admin' ? (
             <AdminDashboardView
               onBackHome={() => handleGoHome()}
               onOpenAuth={handleOpenAuth}
             />
+          ) : activePage === 'chatbot' ? (
+            <ChatbotPage onBackHome={() => handleGoHome()} />
           ) : activePage === 'profile' ? (
             <ProfilePageView
+              themeMode={effectiveThemeMode}
               onBackHome={() => handleGoHome()}
               onOpenAuth={handleOpenAuth}
               onOpenShopDashboard={() => setShopDashboardOpen(true)}
@@ -227,11 +256,12 @@ export default function App() {
           ) : (
             <>
               <HeroBannerCarousel
+                themeMode={effectiveThemeMode}
                 onOpenPreview={(tpl) => handleOpenStorePreview(tpl, null)}
-                onOpenProductPreview={(tpl, productId) => handleOpenStorePreview(tpl, productId)}
                 onSelectTemplateForForm={handleSelectTemplateForForm}
                 onOpenRegister={() => handleOpenAuth('register')}
-                snowEnabled={snowEnabled}
+                onOpenChatbot={handleOpenChatbot}
+                snowEnabled={effectiveSnowEnabled}
                 onToggleSnow={() => setSnowEnabled((prev) => !prev)}
               />
 
@@ -246,7 +276,9 @@ export default function App() {
                 onSelectTrial={() =>
                   handleSelectPackage(
                     'Gói Pro (Tiêu Chuẩn · 149k/tháng)',
-                    'Đăng ký ưu đãi mở bán 10 suất đầu gói Pro chỉ 50.000đ tháng đầu',
+                    promoActive
+                      ? `Đăng ký Suất Shop Tiên Phong (còn ${promo.promoRemainingSlots}/${promo.promoTotalSlots}) gói Pro chỉ ${promo.promoPrice.toLocaleString('vi-VN')}đ tháng đầu`
+                      : 'Đăng ký Gói Pro (149.000đ/tháng) — Mở khóa trọn bộ 14 mẫu',
                   )
                 }
                 onScrollToPricing={scrollToPricing}
@@ -268,6 +300,7 @@ export default function App() {
               <FAQ />
 
               <ContactForm
+                themeMode={effectiveThemeMode}
                 preselectedIndustry={preselectedIndustry}
                 preselectedNeed={preselectedNeed}
                 preselectedTemplateCode={preselectedTemplateCode}
@@ -279,13 +312,27 @@ export default function App() {
 
         <Footer
           activePage={activePage}
+          themeMode={effectiveThemeMode}
+          isB2bClean={isB2bClean}
           onGoHome={handleGoHome}
-          snowEnabled={snowEnabled}
-          onToggleSnow={() => setSnowEnabled((prev) => !prev)}
+          onOpenChatbot={handleOpenChatbot}
+          snowEnabled={effectiveSnowEnabled}
+          onToggleSnow={
+            effectiveThemeMode === 'christmas_2026'
+              ? () => setSnowEnabled((prev) => !prev)
+              : undefined
+          }
         />
       </div>
 
       <FloatingZaloButton onNavigateForm={scrollToDemoForm} />
+
+      <RobiChatWidget
+        activePage={activePage}
+        onOpenTemplate={(tpl) => handleOpenStorePreview(tpl, null)}
+        onOpenChatbot={handleOpenChatbot}
+        onNavigatePricing={scrollToPricing}
+      />
 
       <InteractivePreviewModal
         template={previewTemplate}

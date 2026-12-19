@@ -1,20 +1,28 @@
 import type { MouseEvent } from 'react';
-import { MapPin, Phone, Mail, MessageCircle, Snowflake } from 'lucide-react';
-import { CONTACT_CHANNELS } from './FloatingZaloButton';
+import { MapPin, Phone, Mail, MessageCircle, Snowflake, Globe } from 'lucide-react';
+import { useSiteSettings, type ThemeMode } from '../config/siteConfig';
 
 interface FooterProps {
-  activePage?: 'home' | 'profile' | 'admin';
+  activePage?: 'home' | 'profile' | 'admin' | 'chatbot';
+  themeMode?: ThemeMode;
+  isB2bClean?: boolean;
   onGoHome?: (sectionId?: string) => void;
+  onOpenChatbot?: () => void;
   snowEnabled?: boolean;
   onToggleSnow?: () => void;
 }
 
 export function Footer({
   activePage = 'home',
+  themeMode = 'evergreen',
+  isB2bClean = false,
   onGoHome,
-  snowEnabled = true,
+  onOpenChatbot,
+  snowEnabled = false,
   onToggleSnow,
 }: FooterProps) {
+  const { brand, promo, promoActive } = useSiteSettings();
+
   const handleSectionLink = (sectionId?: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (!onGoHome) return;
     if (activePage !== 'home' || !sectionId) {
@@ -25,10 +33,16 @@ export function Footer({
 
   return (
     <footer className="relative bg-[#0D231A] text-[#D7D2C8] overflow-hidden">
-      {/* Subtle Architectural Pine & Snow Horizon Top Trim */}
+      {/* Subtle Top Accent Trim */}
       <div
         aria-hidden="true"
-        className="h-[2px] w-full bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#166534]"
+        className={`h-[2px] w-full ${
+          isB2bClean
+            ? 'bg-gradient-to-r from-[#0F291E] via-[#2563EB] to-[#0F291E]'
+            : themeMode === 'christmas_2026'
+              ? 'bg-gradient-to-r from-[#991B1B] via-[#D4A03E] to-[#166534]'
+              : 'bg-gradient-to-r from-[#14532D] via-[#D4A03E] to-[#14532D]'
+        }`}
       />
       <div
         aria-hidden="true"
@@ -36,7 +50,13 @@ export function Footer({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 w-80 h-80 rounded-full bg-[#991B1B]/12 blur-3xl translate-y-1/2 -translate-x-1/4"
+        className={`pointer-events-none absolute bottom-0 left-0 w-80 h-80 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4 ${
+          isB2bClean
+            ? 'bg-[#2563EB]/12'
+            : themeMode === 'christmas_2026'
+              ? 'bg-[#991B1B]/12'
+              : 'bg-[#14532D]/18'
+        }`}
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 sm:pt-16 sm:pb-24 md:pt-20 md:pb-24">
@@ -51,23 +71,27 @@ export function Footer({
               <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-md ring-1 ring-[#D4A03E]/40 overflow-hidden inline-flex items-center justify-center shrink-0">
                 <img
                   src="/assets/aistudio/image_cd024d32.png"
-                  alt="Logo Web Store"
+                  alt={`Logo ${brand.brandName}`}
                   className="w-full h-full object-contain"
                 />
               </span>
               <span className="flex flex-col leading-tight">
-                <span>Web Store</span>
+                <span>{brand.brandName}</span>
                 <span className="text-[11px] font-medium text-[#FDE68A]/85">
-                  Website bán hàng trọn gói
+                  Website bán hàng trọn gói &amp; AI Chatbot
                 </span>
               </span>
             </a>
             <p className="text-xs sm:text-sm text-[#B8C4BC] leading-[1.7] sm:leading-[1.8] max-w-sm">
-              Nền tảng website bán hàng dành cho chủ shop Việt Nam — bắt đầu dùng thử 0đ và nâng
-              cấp gói Pro chỉ 149k/tháng (ưu đãi 10 suất đầu 50.000đ tháng đầu).
+              Nền tảng website bán hàng dành cho chủ shop Việt Nam — bắt đầu 0đ với 3 mẫu cơ bản,
+              chạy thử cả 14 mẫu tương tác và nâng cấp gói Pro chỉ{' '}
+              {(promo.regularProPrice / 1000).toFixed(0)}k/tháng
+              {promoActive
+                ? ` (Suất Shop Tiên Phong còn ${promo.promoRemainingSlots}/${promo.promoTotalSlots}: ${(promo.promoPrice / 1000).toFixed(0)}k tháng đầu).`
+                : '.'}
             </p>
 
-            {onToggleSnow && (
+            {themeMode === 'christmas_2026' && onToggleSnow && (
               <button
                 type="button"
                 onClick={onToggleSnow}
@@ -86,7 +110,7 @@ export function Footer({
             </h3>
             <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2.5 sm:space-y-3 text-xs sm:text-sm">
               {[
-                { id: 'kho-mau', label: '01 · Kho mẫu thật' },
+                { id: 'kho-mau', label: '01 · Kho 14 mẫu thật' },
                 { id: 'diem-khac-biet', label: '02 · Ưu điểm' },
                 { id: 'hieu-qua', label: '03 · Tính tiết kiệm' },
                 { id: 'so-sanh', label: '04 · So sánh' },
@@ -103,6 +127,17 @@ export function Footer({
                   </a>
                 </li>
               ))}
+              {onOpenChatbot && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenChatbot}
+                    className="text-[#FDE68A] hover:text-white font-semibold transition-colors cursor-pointer text-left"
+                  >
+                    AI Chatbot Doanh Nghiệp
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -119,26 +154,44 @@ export function Footer({
               <li className="flex items-center gap-2.5 sm:gap-3">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
                 <a
-                  href={`tel:${CONTACT_CHANNELS.phoneRaw}`}
+                  href={`tel:${brand.hotlineRaw}`}
                   className="tabular-nums hover:text-white transition-colors"
                 >
                   Hotline / Zalo:{' '}
                   <strong className="font-mono text-white">
-                    {CONTACT_CHANNELS.phoneDisplay}
+                    {brand.hotlineDisplay}
                   </strong>
                 </a>
               </li>
               <li className="flex items-center gap-2.5 sm:gap-3">
-                <MessageCircle className="w-4 h-4 text-[#FDE68A] shrink-0" />
-                <span>Messenger: Đang cập nhật</span>
+                <Globe className="w-4 h-4 text-[#D4A03E] shrink-0" />
+                <a
+                  href={brand.siteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors break-all"
+                >
+                  {brand.domainDisplay}
+                </a>
               </li>
               <li className="flex items-center gap-2.5 sm:gap-3">
                 <Mail className="w-4 h-4 text-[#D4A03E] shrink-0" />
                 <a
-                  href={`mailto:${CONTACT_CHANNELS.email}`}
+                  href={`mailto:${brand.supportEmail}`}
                   className="hover:text-white transition-colors break-all"
                 >
-                  {CONTACT_CHANNELS.email}
+                  {brand.supportEmail}
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5 sm:gap-3">
+                <MessageCircle className="w-4 h-4 text-[#FDE68A] shrink-0" />
+                <a
+                  href={brand.zaloUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  Zalo OA / Hỗ trợ kỹ thuật 1:1
                 </a>
               </li>
             </ul>
@@ -146,8 +199,13 @@ export function Footer({
         </div>
 
         <div className="mt-8 sm:mt-14 pt-5 sm:pt-7 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-[11px] sm:text-xs text-[#9AA89F]">
-          <p>© {new Date().getFullYear()} Web Store · Phiên bản Giáng Sinh An Lành.</p>
-          <p>Hỗ trợ chủ shop trên toàn quốc · Kiểm tra &amp; chạy thử đúng gu mới chốt.</p>
+          <p>
+            © {new Date().getFullYear()} {brand.brandName} ·{' '}
+            {themeMode === 'christmas_2026'
+              ? 'Phiên bản Giáng Sinh An Lành.'
+              : 'Nền tảng Website Bán Hàng & AI Chatbot Doanh Nghiệp.'}
+          </p>
+          <p>Hỗ trợ chủ shop trên toàn quốc · Chạy thử đúng gu rồi mới chốt.</p>
         </div>
       </div>
     </footer>

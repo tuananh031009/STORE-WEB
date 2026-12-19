@@ -148,6 +148,82 @@
   animation: gradientShift 8s ease-in-out infinite;
 }
 
+/* =========================================================================
+   EVERGREEN MODE (Minimalist Champagne #D4A03E & Deep Pine #14532D)
+   ========================================================================= */
+[data-theme="evergreen"] .holiday-snow-canvas,
+[data-theme="evergreen"] .gemini-light-canvas {
+  background-color: #fbf9f5;
+  background-image:
+    radial-gradient(rgba(15, 41, 30, 0.035) 1px, transparent 1px),
+    radial-gradient(at 10% 4%, rgba(20, 83, 45, 0.055) 0px, transparent 42%),
+    radial-gradient(at 92% 6%, rgba(212, 160, 62, 0.085) 0px, transparent 42%),
+    radial-gradient(at 50% 88%, rgba(20, 83, 45, 0.04) 0px, transparent 46%);
+  background-size: 30px 30px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+[data-theme="evergreen"] .section-band-light::before,
+[data-theme="evergreen"] .section-band-tinted::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(20, 83, 45, 0.42) 28%,
+    rgba(212, 160, 62, 0.72) 50%,
+    rgba(20, 83, 45, 0.42) 72%,
+    transparent 100%
+  );
+}
+
+[data-theme="evergreen"] .surface-card:hover {
+  border-color: rgba(212, 160, 62, 0.65);
+  box-shadow: 0 22px 48px -26px rgba(15, 41, 30, 0.16);
+}
+
+[data-theme="evergreen"] .holiday-text-gradient,
+[data-theme="evergreen"] .gemini-text-gradient {
+  background: linear-gradient(
+    105deg,
+    #0f291e 0%,
+    #14532d 42%,
+    #b7791f 74%,
+    #0f291e 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="evergreen"] .holiday-border-gradient,
+[data-theme="evergreen"] .gemini-border-gradient {
+  background: linear-gradient(120deg, #14532d, #d4a03e, #0f291e, #d4a03e, #14532d);
+  background-size: 220% 220%;
+}
+
+/* =========================================================================
+   PURE B2B SAAS SURFACE (AI Chatbot Page — Always Crisp & Professional)
+   ========================================================================= */
+[data-b2b="true"] .holiday-snow-canvas,
+[data-b2b="true"] .gemini-light-canvas {
+  background-color: #fbf9f5;
+  background-image:
+    radial-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+    radial-gradient(at 12% 6%, rgba(37, 99, 235, 0.065) 0px, transparent 42%),
+    radial-gradient(at 88% 8%, rgba(15, 41, 30, 0.045) 0px, transparent 42%);
+  background-size: 28px 28px, 100% 100%, 100% 100%;
+}
+
+[data-b2b="true"] .section-band-light::before,
+[data-b2b="true"] .section-band-tinted::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(37, 99, 235, 0.35) 35%,
+    rgba(15, 41, 30, 0.35) 65%,
+    transparent 100%
+  );
+}
+
 /* Subtle Fairy-Light Twinkle for Top Garland */
 @keyframes holidayTwinkle {
   0%,
@@ -555,97 +631,167 @@
 }
 
 /* =========================================================================
-   MEMBERSHIP TIER LUXURY FRAMES (PRO: Crimson Red, SVIP: Jet Black, SSVIP: Black & Gold)
+   MEMBERSHIP TIER FRAMES — LUXURY MINIMALIST SAAS
+   (Sleek 1.5px refined borders & crisp elevation — zero noisy neon/game borders)
    ========================================================================= */
-@keyframes ssvipGoldSheen {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 .tier-frame-free {
-  background: linear-gradient(135deg, #e5ddd2 0%, #d5cbc0 100%);
-  box-shadow: 0 18px 46px -28px rgba(15, 41, 30, 0.18);
+  background: #e5dfd6;
+  box-shadow: 0 12px 32px -24px rgba(15, 41, 30, 0.14);
 }
 
-/* PRO: Rich Crimson Red Frame */
+/* PRO: Refined Ruby Accent Border */
 .tier-frame-pro {
-  background: linear-gradient(
-    135deg,
-    #ef4444 0%,
-    #b91c1c 38%,
-    #7f1d1d 70%,
-    #dc2626 100%
-  );
-  box-shadow:
-    0 24px 60px -26px rgba(185, 28, 28, 0.45),
-    0 0 0 1px rgba(220, 38, 38, 0.25);
+  background: linear-gradient(135deg, rgba(190, 18, 60, 0.55) 0%, rgba(225, 29, 72, 0.25) 55%, rgba(159, 18, 57, 0.5) 100%);
+  box-shadow: 0 18px 42px -26px rgba(159, 18, 57, 0.24);
 }
 
-/* SVIP: Sleek Jet-Black Obsidian Frame */
+/* SVIP: Architectural Obsidian Border */
 .tier-frame-svip {
-  background: linear-gradient(
-    135deg,
-    #050507 0%,
-    #27272a 26%,
-    #09090b 52%,
-    #3f3f46 78%,
-    #050507 100%
-  );
-  box-shadow:
-    0 28px 66px -24px rgba(5, 5, 7, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, #27272a 0%, #52525b 48%, #18181b 100%);
+  box-shadow: 0 22px 48px -26px rgba(9, 9, 11, 0.34);
 }
 
-/* SSVIP: Luxury Obsidian Black + Brushed Gold Frame */
+/* SSVIP: Quiet Luxury Champagne Gold + Deep Charcoal Border */
 .tier-frame-ssvip {
-  background: linear-gradient(
-    130deg,
-    #070709 0%,
-    #b8860b 18%,
-    #fde68a 34%,
-    #111013 50%,
-    #d4a03e 72%,
-    #fef08a 86%,
-    #070709 100%
-  );
-  background-size: 230% 230%;
-  animation: ssvipGoldSheen 8.5s ease-in-out infinite;
-  box-shadow:
-    0 30px 72px -24px rgba(12, 10, 6, 0.68),
-    0 0 24px -6px rgba(212, 160, 62, 0.45);
+  background: linear-gradient(135deg, #262118 0%, #d4a03e 46%, #e7c675 56%, #1c1811 100%);
+  box-shadow: 0 24px 54px -26px rgba(24, 19, 11, 0.38);
 }
 
-/* Avatar Frame Rings */
+/* Avatar Frame Rings — Clean 1.5px–2px Architectural Hairlines */
 .tier-avatar-free {
-  box-shadow: 0 0 0 2px rgba(229, 221, 210, 0.95);
+  box-shadow: 0 0 0 1.5px rgba(214, 206, 194, 0.95);
 }
 
 .tier-avatar-pro {
   box-shadow:
-    0 0 0 2.5px #dc2626,
-    0 0 0 5px rgba(220, 38, 38, 0.18),
-    0 10px 24px -8px rgba(185, 28, 28, 0.48);
+    0 0 0 1.5px rgba(190, 18, 60, 0.85),
+    0 8px 20px -10px rgba(159, 18, 57, 0.32);
 }
 
 .tier-avatar-svip {
   box-shadow:
-    0 0 0 2.5px #09090b,
-    0 0 0 4.5px rgba(63, 63, 70, 0.35),
-    0 12px 26px -8px rgba(9, 9, 11, 0.58);
+    0 0 0 1.5px #27272a,
+    0 8px 22px -10px rgba(9, 9, 11, 0.42);
 }
 
 .tier-avatar-ssvip {
   box-shadow:
-    0 0 0 2.5px #d4a03e,
-    0 0 0 5px #0b0b0d,
-    0 0 18px rgba(212, 160, 62, 0.55);
+    0 0 0 1.5px #d4a03e,
+    0 0 0 3.5px #181510,
+    0 10px 24px -10px rgba(24, 19, 11, 0.45);
+}
+
+/* =========================================================================
+   ROBI AI ROBOT MASCOT & FLOATING CHAT ANIMATIONS
+   ========================================================================= */
+@keyframes robiFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes robiThrusterGlow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.92) scaleY(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.1) scaleY(1.12);
+  }
+}
+
+@keyframes robiAntennaPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes robiArmWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes robiPlayfulWiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-6deg) scale(1.04);
+  }
+  55% {
+    transform: rotate(6deg) scale(1.05);
+  }
+  80% {
+    transform: rotate(-2deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes robiChatPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.robi-float {
+  animation: robiFloat 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.robi-thruster {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robiThrusterGlow 1.9s ease-in-out infinite;
+}
+
+.robi-antenna {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robiAntennaPulse 2.4s ease-in-out infinite;
+}
+
+.robi-wave-arm {
+  transform-origin: 96px 78px;
+  animation: robiArmWave 0.72s ease-in-out infinite;
+}
+
+.robi-playful-hover:hover {
+  animation: robiPlayfulWiggle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robi-chat-enter {
+  transform-origin: bottom right;
+  animation: robiChatPop 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -669,7 +815,13 @@
   .pet-star-glow,
   .pet-particle,
   .profile-led-bulb,
-  .profile-led-halo {
+  .profile-led-halo,
+  .robi-float,
+  .robi-thruster,
+  .robi-antenna,
+  .robi-wave-arm,
+  .robi-playful-hover:hover,
+  .robi-chat-enter {
     animation: none !important;
   }
   .reveal-base {

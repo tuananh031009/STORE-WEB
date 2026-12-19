@@ -87,11 +87,11 @@ export function TemplateShowcase({
               <>
                 14 mẫu website thực tế —{' '}
                 <span className="holiday-text-gradient font-holiday-serif italic">
-                  12 mẫu 0đ &amp; 2 mẫu hạng Pro+
+                  3 mẫu 0đ &amp; 11 mẫu gói Pro+
                 </span>
               </>
             }
-            description="Xem miễn phí 12 mẫu đa ngành ngay lập tức; nâng hạng Pro / SVIP / SSVIP để mở khóa 2 mẫu Flagship P6 & P7."
+            description="Mọi khách đều được chạy thử tương tác miễn phí trọn bộ 14 mẫu. Dùng ngay 3 mẫu cơ bản 0đ (F1–F3) hoặc nâng gói Pro để mở khóa toàn bộ 14 mẫu kèm giỏ hàng & VietQR."
           />
         </ScrollReveal>
 
@@ -102,7 +102,7 @@ export function TemplateShowcase({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div
                 role="tablist"
-                aria-label="Lọc theo phân khúc miễn phí hoặc Pro"
+                aria-label="Lọc theo phân khúc miễn phí, Pro hoặc Flagship"
                 className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0"
               >
                 {TEMPLATE_TIER_TABS.map((tab) => {
@@ -123,12 +123,15 @@ export function TemplateShowcase({
                             ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
                             : tab.id === 'pro'
                             ? 'bg-[#991B1B] text-white border-[#991B1B] shadow-xs'
+                            : tab.id === 'flagship'
+                            ? 'bg-[#16130E] text-[#E7C675] border-[#D4A03E] shadow-xs'
                             : 'bg-[#0F291E] text-[#FDE68A] border-[#0F291E] shadow-xs'
                           : 'bg-[#FBF9F5] text-[#4A5550] border-[#E5DDD2] hover:text-[#141A17] hover:border-[#CA9438]'
                       }`}
                     >
                       {tab.id === 'free' && <Gift className="w-3.5 h-3.5" />}
-                      {tab.id === 'pro' && <Crown className="w-3.5 h-3.5 text-[#FDE68A]" />}
+                      {tab.id === 'pro' && <Sparkles className="w-3.5 h-3.5" />}
+                      {tab.id === 'flagship' && <Crown className="w-3.5 h-3.5 text-[#E7C675]" />}
                       <span>{tab.label}</span>
                     </button>
                   );
@@ -159,7 +162,7 @@ export function TemplateShowcase({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#FDF6E7] text-[#991B1B] border border-[#D4A03E]'
+                        ? 'bg-[#FDF6E7] text-[#0F291E] border border-[#D4A03E]'
                         : 'bg-white text-[#4A5550] border border-[#E5DDD2] hover:bg-[#FBF9F5]'
                     }`}
                   >
@@ -173,29 +176,29 @@ export function TemplateShowcase({
 
         {/* Compact Guarantee Callout Bar */}
         <ScrollReveal delay={60}>
-          <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#0C2219] via-[#133226] to-[#3B1214] text-white p-3.5 sm:p-5 border border-[#D4A03E]/30 shadow-[0_18px_44px_-22px_rgba(15,41,30,0.45)]">
+          <div className="mt-4 sm:mt-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#0C2219] via-[#133226] to-[#1D3B2C] text-white p-3.5 sm:p-5 border border-[#D4A03E]/30 shadow-[0_18px_44px_-22px_rgba(15,41,30,0.45)]">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="space-y-0.5 max-w-2xl">
                 <p className="text-[11px] sm:text-xs font-medium text-[#FDE68A] tracking-wide">
-                  Trải nghiệm trước — Chỉ trả phí khi bạn thực sự ưng ý
+                  Chạy thử trước 100% — Đúng gu rồi mới chọn gói
                 </p>
                 <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
-                  Bấm “Chạy thử mẫu” để kiểm tra từng nút bấm, lọc sản phẩm, đặt lịch &amp; quét VietQR ngay
+                  Bấm “Chạy thử mẫu” để test giỏ hàng, lọc sản phẩm, đặt lịch &amp; quét VietQR trên toàn bộ 14 mẫu
                 </h3>
               </div>
 
               <div className="flex flex-wrap gap-2 text-[11px] sm:text-xs text-[#F3EDE2] shrink-0">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
-                  <span>12 mẫu Miễn phí 0đ</span>
+                  <span>3 mẫu Miễn phí 0đ (F1–F3)</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <Smartphone className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
-                  <span>Chuẩn điện thoại &amp; PC</span>
+                  <span>9 mẫu Pro &amp; 2 mẫu Flagship</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-[#FDE68A]/20 px-3 py-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span>P6 &amp; P7 độc quyền Pro / SVIP / SSVIP</span>
+                  <span>Mở khóa trọn bộ từ 149k/tháng</span>
                 </span>
               </div>
             </div>
@@ -225,18 +228,21 @@ export function TemplateShowcase({
           <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {visibleTemplates.map((template, idx) => {
               const isFree = template.tier === 'free';
-              const isLockedPro = !isFree && !canAccessPro;
+              const isFlagship = template.tier === 'flagship';
+              const needsProToUse = !isFree && !canAccessPro;
               return (
                 <ScrollReveal key={template.id} delay={(idx % 3) * 60} className="h-full">
                   <article
                     className={`surface-card group h-full rounded-2xl overflow-hidden flex flex-col justify-between border transition-all duration-300 hover:-translate-y-1 ${
                       isFree
                         ? 'border-emerald-200/90 hover:border-emerald-400'
-                        : 'border-[#E5DDD2] hover:border-[#CA9438]'
+                        : isFlagship
+                          ? 'border-[#D4A03E]/60 hover:border-[#D4A03E]'
+                          : 'border-[#E5DDD2] hover:border-[#CA9438]'
                     }`}
                   >
                     <div>
-                      {/* Clean Card Header Strip (Keeps Full-Website Preview 100% Unobstructed) */}
+                      {/* Clean Card Header Strip */}
                       <div className="px-3.5 py-2.5 bg-[#FCF9F4] border-b border-[#EAE2D6] flex items-center justify-between gap-2">
                         <div className="inline-flex items-center gap-2 min-w-0">
                           <StoreBrandLogoMark templateId={template.id} className="w-6 h-6" />
@@ -252,9 +258,9 @@ export function TemplateShowcase({
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 border ${
                             isFree
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : isLockedPro
-                                ? 'bg-[#991B1B] text-[#FDE68A] border-[#D4A03E]/50'
-                                : 'bg-[#0F291E] text-[#FDE68A] border-[#D4A03E]/60'
+                              : isFlagship
+                                ? 'bg-[#16130E] text-[#E7C675] border-[#D4A03E]/60'
+                                : 'bg-[#FFF5F5] text-[#9F1239] border-[#E11D48]/30'
                           }`}
                         >
                           {isFree ? (
@@ -262,30 +268,26 @@ export function TemplateShowcase({
                               <Gift className="w-3 h-3" />
                               <span>Miễn phí 0đ</span>
                             </>
-                          ) : isLockedPro ? (
+                          ) : isFlagship ? (
                             <>
-                              <Lock className="w-3 h-3" />
-                              <span>Hạng Pro+</span>
+                              <Crown className="w-3 h-3" />
+                              <span>Flagship Pro+</span>
                             </>
                           ) : (
                             <>
-                              <Crown className="w-3 h-3" />
-                              <span>Đã mở Pro+</span>
+                              <Sparkles className="w-3 h-3" />
+                              <span>Gói Pro</span>
                             </>
                           )}
                         </span>
                       </div>
 
-                      {/* Full-Website Interface Browser Preview */}
+                      {/* Full-Website Interface Browser Preview — Always Interactive! */}
                       <div className="relative aspect-[16/11] bg-[#F5EFE6] border-b border-[#E5DDD2] overflow-hidden">
                         <button
                           type="button"
                           onClick={() => onOpenPreview(template)}
-                          aria-label={
-                            isLockedPro
-                              ? `Mẫu ${template.name} yêu cầu hạng Pro trở lên`
-                              : `Mở demo tương tác toàn giao diện mẫu ${template.name}`
-                          }
+                          aria-label={`Mở demo tương tác toàn giao diện mẫu ${template.name}`}
                           className="w-full h-full block cursor-pointer focus-visible:outline-none text-left"
                         >
                           <TemplateWebMockup template={template} compact />
@@ -300,7 +302,11 @@ export function TemplateShowcase({
                           </span>
                           <span
                             className={`text-[11px] font-bold tabular-nums shrink-0 ${
-                              isFree ? 'text-emerald-700' : 'text-[#991B1B]'
+                              isFree
+                                ? 'text-emerald-700'
+                                : isFlagship
+                                  ? 'text-[#92610B]'
+                                  : 'text-[#9F1239]'
                             }`}
                           >
                             {template.badgePrice}
@@ -312,7 +318,9 @@ export function TemplateShowcase({
                             className={`mt-0.5 px-1.5 py-0.5 rounded-md font-mono text-[11px] font-extrabold shrink-0 border ${
                               isFree
                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                : 'bg-[#FDF6E7] border-[#E5C687] text-[#991B1B]'
+                                : isFlagship
+                                  ? 'bg-[#16130E] border-[#D4A03E]/60 text-[#E7C675]'
+                                  : 'bg-[#FDF6E7] border-[#E5C687] text-[#991B1B]'
                             }`}
                           >
                             {template.code}
@@ -345,7 +353,7 @@ export function TemplateShowcase({
                       </div>
                     </div>
 
-                    {/* Card Footer CTAs */}
+                    {/* Card Footer CTAs — Preview ALWAYS unlocked, Selecting Pro/Flagship triggers upgrade gate for Free users */}
                     <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 flex items-center gap-2">
                       <button
                         type="button"
@@ -353,22 +361,11 @@ export function TemplateShowcase({
                         className={`flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           isFree
                             ? 'bg-emerald-700 hover:bg-emerald-800'
-                            : isLockedPro
-                              ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'
-                              : 'bg-[#0F291E] hover:bg-[#163B2B]'
+                            : 'bg-[#0F291E] hover:bg-[#163B2B]'
                         }`}
                       >
-                        {isLockedPro ? (
-                          <>
-                            <Lock className="w-3.5 h-3.5 text-[#FDE68A]" />
-                            <span>Mở khóa Pro+</span>
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="w-3.5 h-3.5 text-[#FDE68A]" />
-                            <span>Chạy thử mẫu</span>
-                          </>
-                        )}
+                        <Eye className="w-3.5 h-3.5 text-[#FDE68A]" />
+                        <span>Chạy thử mẫu</span>
                       </button>
 
                       <button
@@ -380,10 +377,15 @@ export function TemplateShowcase({
                             template.tier,
                           )
                         }
-                        className="min-h-[42px] inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border border-[#D8CEBF] bg-white hover:bg-[#FDF6E7] hover:border-[#CA9438] text-[#141A17] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                        className={`min-h-[42px] inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          needsProToUse
+                            ? 'border-[#D4A03E]/70 bg-[#FDF6E7] hover:bg-[#FAECD0] text-[#7C2D12]'
+                            : 'border-[#D8CEBF] bg-white hover:bg-[#FDF6E7] hover:border-[#CA9438] text-[#141A17]'
+                        }`}
                       >
+                        {needsProToUse && <Lock className="w-3.5 h-3.5 text-[#991B1B]" />}
                         <span>Chọn {template.code}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#991B1B]" />
+                        {!needsProToUse && <ArrowUpRight className="w-3.5 h-3.5 text-[#14532D]" />}
                       </button>
                     </div>
                   </article>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Phone, X, Copy, Check, ArrowRight, ExternalLink } from 'lucide-react';
+import { DEFAULT_SITE_SETTINGS, useSiteSettings } from '../config/siteConfig';
 
 interface FloatingZaloButtonProps {
   onNavigateForm: () => void;
@@ -7,13 +8,13 @@ interface FloatingZaloButtonProps {
 
 type ContactChannel = 'zalo' | 'messenger' | 'phone';
 
-// Thông tin liên hệ chính thức của chủ shop
+// Thông tin liên hệ mặc định (được đồng bộ trực tiếp từ siteConfig)
 export const CONTACT_CHANNELS = {
-  phoneRaw: '0343758848',
-  phoneDisplay: '0343 758 848',
-  zaloUrl: 'https://zalo.me/0343758848',
-  email: 'tuananhno031009@gmail.com',
-  messengerHandle: 'Đang cập nhật — vui lòng liên hệ Zalo 0343 758 848',
+  phoneRaw: DEFAULT_SITE_SETTINGS.brand.hotlineRaw,
+  phoneDisplay: DEFAULT_SITE_SETTINGS.brand.hotlineDisplay,
+  zaloUrl: DEFAULT_SITE_SETTINGS.brand.zaloUrl,
+  email: DEFAULT_SITE_SETTINGS.brand.supportEmail,
+  messengerHandle: `Đang cập nhật — vui lòng liên hệ Zalo ${DEFAULT_SITE_SETTINGS.brand.hotlineDisplay}`,
 };
 
 function ZaloBadgeIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -32,6 +33,7 @@ function ZaloBadgeIcon({ className = 'w-4 h-4' }: { className?: string }) {
 }
 
 export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) {
+  const { brand } = useSiteSettings();
   const [activeChannel, setActiveChannel] = useState<ContactChannel | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -60,7 +62,7 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
 
           <div
             role="dialog"
-            aria-label="Kênh liên hệ nhanh Web Store"
+            aria-label={`Kênh liên hệ nhanh ${brand.brandName}`}
             className="animate-panel-enter fixed bottom-20 left-4 right-4 md:left-auto md:bottom-22 md:right-6 md:w-96 z-40 rounded-2xl bg-white border border-[#E5DDD2] shadow-[0_24px_60px_-20px_rgba(15,41,30,0.3)] overflow-hidden text-[#141A17]"
           >
             {/* Channel Switcher Tabs */}
@@ -109,8 +111,8 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                       Gọi điện hoặc nhắn Zalo trực tiếp
                     </p>
                     <p className="text-xs text-[#5C6660] leading-relaxed">
-                      Hỗ trợ nhanh về chọn mã web (A1, A2, B1, B2), tên miền riêng và bàn giao
-                      trong 48h.
+                      Hỗ trợ nhanh về chọn mã web (F1–F3, A1–P7), tên miền riêng và bàn giao trong
+                      48h.
                     </p>
                   </div>
 
@@ -120,12 +122,12 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                         Hotline &amp; Zalo chính thức
                       </p>
                       <p className="text-lg font-extrabold text-[#141A17] font-mono tabular-nums tracking-tight">
-                        {CONTACT_CHANNELS.phoneDisplay}
+                        {brand.hotlineDisplay}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopyValue(CONTACT_CHANNELS.phoneRaw)}
+                      onClick={() => handleCopyValue(brand.hotlineRaw)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#166534]/25 hover:bg-[#ECFDF5] text-xs font-semibold text-[#0F291E] cursor-pointer shrink-0"
                     >
                       {copied ? (
@@ -144,14 +146,14 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
 
                   <div className="grid grid-cols-2 gap-2">
                     <a
-                      href={`tel:${CONTACT_CHANNELS.phoneRaw}`}
+                      href={`tel:${brand.hotlineRaw}`}
                       className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span>Gọi ngay</span>
                     </a>
                     <a
-                      href={CONTACT_CHANNELS.zaloUrl}
+                      href={brand.zaloUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0068FF] hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
@@ -170,23 +172,23 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                       Hỗ trợ trực tiếp qua Zalo
                     </p>
                     <p className="text-xs text-[#5C6660] leading-relaxed">
-                      Gửi mã mẫu web bạn thích (A1, A2, B1, B2) qua Zalo để được hỗ trợ 1:1 và gửi
-                      bản demo gắn sẵn tên shop nhanh trong ngày.
+                      Gửi mã mẫu web bạn thích qua Zalo để được hỗ trợ 1:1 và nhận bản demo gắn sẵn
+                      tên shop nhanh trong ngày.
                     </p>
                   </div>
 
                   <div className="rounded-xl bg-blue-50/70 border border-blue-200/80 p-3.5 flex items-center justify-between gap-3">
                     <div className="space-y-0.5 min-w-0">
                       <p className="text-[11px] text-blue-700 font-semibold">
-                        Số Zalo kỹ thuật Web Store
+                        Số Zalo kỹ thuật {brand.brandName}
                       </p>
                       <p className="text-lg font-extrabold text-[#141A17] font-mono tabular-nums tracking-tight">
-                        {CONTACT_CHANNELS.phoneDisplay}
+                        {brand.hotlineDisplay}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopyValue(CONTACT_CHANNELS.phoneRaw)}
+                      onClick={() => handleCopyValue(brand.hotlineRaw)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-blue-200 hover:bg-blue-50 text-xs font-semibold text-blue-900 cursor-pointer shrink-0"
                     >
                       {copied ? (
@@ -204,12 +206,12 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                   </div>
 
                   <a
-                    href={CONTACT_CHANNELS.zaloUrl}
+                    href={brand.zaloUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0068FF] hover:bg-blue-700 text-white text-xs sm:text-[13px] font-semibold transition-colors"
                   >
-                    <span>Chat Zalo ngay ({CONTACT_CHANNELS.phoneDisplay})</span>
+                    <span>Chat Zalo ngay ({brand.hotlineDisplay})</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </>
@@ -223,7 +225,7 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                     </p>
                     <p className="text-xs text-[#5C6660] leading-relaxed">
                       Kênh Messenger sẽ sớm mở lại. Hiện tại bạn hãy gọi hoặc nhắn trực tiếp qua
-                      Zalo số <strong className="text-[#141A17]">{CONTACT_CHANNELS.phoneDisplay}</strong>{' '}
+                      Zalo số <strong className="text-[#141A17]">{brand.hotlineDisplay}</strong>{' '}
                       để được phản hồi nhanh nhất nhé.
                     </p>
                   </div>
@@ -231,12 +233,12 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                     <div className="space-y-0.5 min-w-0">
                       <p className="text-[11px] text-[#5C6660] font-medium">Liên hệ nhanh Zalo / SĐT</p>
                       <p className="text-base font-bold text-[#141A17] font-mono tabular-nums">
-                        {CONTACT_CHANNELS.phoneDisplay}
+                        {brand.hotlineDisplay}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopyValue(CONTACT_CHANNELS.phoneRaw)}
+                      onClick={() => handleCopyValue(brand.hotlineRaw)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#D8CEC0] hover:bg-[#FBF9F5] text-xs font-semibold text-[#141A17] cursor-pointer shrink-0"
                     >
                       {copied ? (
@@ -261,7 +263,7 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
                   setActiveChannel(null);
                   onNavigateForm();
                 }}
-                className="btn-shine w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+                className="btn-shine w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
               >
                 <span>Điền form nhận demo miễn phí</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -271,14 +273,14 @@ export function FloatingZaloButton({ onNavigateForm }: FloatingZaloButtonProps) 
         </>
       )}
 
-      {/* Single Compact Floating Chat Zalo Button (Expands to Zalo / Phone / Messenger on click) */}
+      {/* Single Compact Floating Chat Zalo Button */}
       <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30">
         <button
           type="button"
           onClick={() => handleToggleChannel('zalo')}
           aria-expanded={activeChannel !== null}
-          aria-label={`Mở kênh hỗ trợ Zalo & Hotline ${CONTACT_CHANNELS.phoneDisplay}`}
-          title={`Chat Zalo & Hotline: ${CONTACT_CHANNELS.phoneDisplay}`}
+          aria-label={`Mở kênh hỗ trợ Zalo & Hotline ${brand.hotlineDisplay}`}
+          title={`Chat Zalo & Hotline: ${brand.hotlineDisplay}`}
           className={`h-10 sm:h-11 inline-flex items-center gap-2 pl-2.5 pr-3.5 sm:pl-3 sm:pr-4 rounded-full text-xs sm:text-sm font-semibold shadow-[0_14px_34px_-10px_rgba(15,41,30,0.45)] border transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A03E] ${
             activeChannel !== null
               ? 'bg-[#0068FF] text-white border-blue-500'

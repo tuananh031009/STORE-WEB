@@ -710,10 +710,10 @@ export function InteractivePreviewModal({
             <span className="hidden sm:inline">
               {template.tier === 'free'
                 ? `Nhận mẫu 0đ (${template.code}) này`
-                : `Giữ suất 50k cho mẫu ${template.code}`}
+                : `Sử dụng mẫu ${template.code} (Gói Pro)`}
             </span>
             <span className="sm:hidden">
-              {template.tier === 'free' ? `Nhận 0đ (${template.code})` : `Suất 50k (${template.code})`}
+              {template.tier === 'free' ? `Nhận 0đ (${template.code})` : `Chọn Pro (${template.code})`}
             </span>
             <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
           </button>
@@ -729,15 +729,15 @@ export function InteractivePreviewModal({
         </div>
       </div>
 
-      {/* Desktop-Only 10-Store Switcher Strip */}
+      {/* Desktop-Only 14-Store Switcher Strip — All 14 demos open for interactive preview */}
       {!isRealMobile && (
         <div className="bg-slate-50 border-b border-slate-200 px-5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
           <span className="text-xs font-medium text-slate-500 shrink-0 mr-1">
-            Chuyển {STORE_TEMPLATES.length} mẫu:
+            Chạy thử {STORE_TEMPLATES.length} mẫu:
           </span>
           {STORE_TEMPLATES.map((tpl) => {
             const active = tpl.id === template.id;
-            const isLocked = tpl.tier === 'pro' && !canAccessPro;
+            const isFlagship = tpl.tier === 'flagship';
             return (
               <button
                 key={tpl.id}
@@ -746,8 +746,8 @@ export function InteractivePreviewModal({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                   active
                     ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                    : isLocked
-                    ? 'bg-amber-50/70 text-amber-900 border-amber-200 hover:border-amber-400'
+                    : isFlagship
+                    ? 'bg-amber-50/70 text-amber-950 border-amber-200 hover:border-amber-400'
                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
                 }`}
               >
@@ -757,13 +757,19 @@ export function InteractivePreviewModal({
                       ? 'bg-white/20 text-white'
                       : tpl.tier === 'free'
                       ? 'bg-emerald-50 text-emerald-700'
+                      : isFlagship
+                      ? 'bg-amber-100 text-amber-900'
                       : 'bg-rose-50 text-rose-700'
                   }`}
                 >
                   {tpl.code}
                 </span>
                 <span>{tpl.name}</span>
-                {isLocked && <Lock className="w-3 h-3 text-amber-700 shrink-0" />}
+                {!canAccessPro && tpl.tier !== 'free' && (
+                  <span className="text-[10px] font-semibold opacity-70">
+                    {isFlagship ? 'Pro+' : 'Pro'}
+                  </span>
+                )}
               </button>
             );
           })}

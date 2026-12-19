@@ -30,6 +30,7 @@ import {
   type DemoLeadInput,
   type EmailDispatchStatus,
 } from '../lib/leadEmail';
+import { useSiteSettings, type ThemeMode } from '../config/siteConfig';
 
 export const INDUSTRY_OPTIONS = [
   'Quần áo sỉ',
@@ -48,17 +49,17 @@ export const TEMPLATE_CODE_OPTIONS = [
   { value: 'F1', label: 'Mã F1 (Miễn phí 0đ) — Giới Thiệu Bản Thân & Portfolio' },
   { value: 'F2', label: 'Mã F2 (Miễn phí 0đ) — Trang Thầy Cô / Gia Sư Cơ Bản' },
   { value: 'F3', label: 'Mã F3 (Miễn phí 0đ) — Menu Quán Cafe / Shop Mini' },
-  { value: 'A1', label: 'Mã A1 (Miễn phí 0đ) — Kho Sỉ Thời Trang' },
-  { value: 'A2', label: 'Mã A2 (Miễn phí 0đ) — Cửa Hàng Điện Tử & Mobile' },
-  { value: 'B1', label: 'Mã B1 (Miễn phí 0đ) — Local Brand / Thời Trang Thiết Kế' },
-  { value: 'B2', label: 'Mã B2 (Miễn phí 0đ) — Mỹ Phẩm & Chăm Sóc Da' },
-  { value: 'P1', label: 'Mã P1 (Miễn phí 0đ) — Thầy Cô & Khóa Học VietQR' },
-  { value: 'P2', label: 'Mã P2 (Miễn phí 0đ) — Đặt Lịch Dịch Vụ (Spa / Nail)' },
-  { value: 'P3', label: 'Mã P3 (Miễn phí 0đ) — Đồ Ăn / Thực Phẩm Sạch F&B' },
-  { value: 'P4', label: 'Mã P4 (Miễn phí 0đ) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
-  { value: 'P5', label: 'Mã P5 (Miễn phí 0đ) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
-  { value: 'P6', label: 'Mã P6 (Hạng Pro / SVIP / SSVIP) — Flagship E-Commerce (KOVA WEAR)' },
-  { value: 'P7', label: 'Mã P7 (Hạng Pro / SVIP / SSVIP) — Brand Showcase Cao Cấp (VERA LIVING)' },
+  { value: 'A1', label: 'Mã A1 (Gói Pro) — Kho Sỉ Thời Trang' },
+  { value: 'A2', label: 'Mã A2 (Gói Pro) — Cửa Hàng Điện Tử & Mobile' },
+  { value: 'B1', label: 'Mã B1 (Gói Pro) — Local Brand / Thời Trang Thiết Kế' },
+  { value: 'B2', label: 'Mã B2 (Gói Pro) — Mỹ Phẩm & Chăm Sóc Da' },
+  { value: 'P1', label: 'Mã P1 (Gói Pro) — Thầy Cô & Khóa Học VietQR' },
+  { value: 'P2', label: 'Mã P2 (Gói Pro) — Đặt Lịch Dịch Vụ (Spa / Nail)' },
+  { value: 'P3', label: 'Mã P3 (Gói Pro) — Đồ Ăn / Thực Phẩm Sạch F&B' },
+  { value: 'P4', label: 'Mã P4 (Gói Pro) — Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)' },
+  { value: 'P5', label: 'Mã P5 (Gói Pro) — Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)' },
+  { value: 'P6', label: 'Mã P6 (Flagship Pro+) — Flagship E-Commerce (KOVA WEAR)' },
+  { value: 'P7', label: 'Mã P7 (Flagship Pro+) — Brand Showcase Cao Cấp (VERA LIVING)' },
   { value: 'Tư vấn thêm', label: 'Chưa chọn — Cần tư vấn mã phù hợp' },
 ] as const;
 
@@ -75,6 +76,7 @@ interface ContactFormProps {
   preselectedNeed: string;
   preselectedTemplateCode?: string;
   preselectedNote?: string;
+  themeMode?: ThemeMode;
 }
 
 interface SubmittedLeadState {
@@ -90,7 +92,13 @@ export function ContactForm({
   preselectedNeed,
   preselectedTemplateCode,
   preselectedNote,
+  themeMode = 'evergreen',
 }: ContactFormProps) {
+  const { settings } = useSiteSettings();
+  const hotlineDisplay = settings.brand.hotlineDisplay || CONTACT_CHANNELS.phoneDisplay;
+  const supportEmail = settings.brand.supportEmail || OWNER_DEMO_EMAIL;
+  const isHoliday = themeMode === 'christmas_2026';
+
   const [shopName, setShopName] = useState('');
   const [phone, setPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -243,7 +251,7 @@ export function ContactForm({
 
       if (!savedToSupabase && emailResult.status === 'failed') {
         setSubmitError(
-          `Không thể lưu yêu cầu lúc này do lỗi kết nối. Bạn vui lòng thử lại hoặc nhắn trực tiếp Zalo ${CONTACT_CHANNELS.phoneDisplay}.`,
+          `Không thể lưu yêu cầu lúc này do lỗi kết nối. Bạn vui lòng thử lại hoặc nhắn trực tiếp Zalo ${hotlineDisplay}.`,
         );
         return;
       }
@@ -301,7 +309,7 @@ export function ContactForm({
                       08
                     </span>
                     <span className="text-[11px] sm:text-[13px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#991B1B]">
-                      Quà Giáng Sinh · Demo miễn phí
+                      {isHoliday ? 'Quà Giáng Sinh · Demo miễn phí' : 'Đăng ký bản chạy thử · Demo miễn phí'}
                     </span>
                   </div>
 
@@ -313,9 +321,9 @@ export function ContactForm({
                   </h2>
 
                   <p className="text-xs sm:text-base text-[#4A5550] leading-[1.65] sm:leading-[1.78] max-w-md">
-                    Chọn mã mẫu web (12 mẫu Miễn phí 0đ hoặc 2 mẫu Flagship Pro+ P6 &amp; P7) và
-                    điền thông tin bên dưới. Hệ thống tự động lưu phiếu về trang Admin và sẵn sàng
-                    gửi qua Zalo / Gmail để xử lý ngay.
+                    Chọn mã mẫu web (3 mẫu Miễn phí 0đ F1–F3, 9 mẫu Gói Pro hoặc 2 mẫu Flagship
+                    Pro+ P6 &amp; P7) và điền thông tin bên dưới. Hệ thống tự động lưu phiếu về
+                    trang Admin và sẵn sàng gửi qua Zalo / Gmail để xử lý ngay.
                   </p>
 
                   <div className="pt-1 sm:pt-2 flex flex-wrap sm:flex-col gap-x-4 gap-y-2 sm:space-y-3 text-xs sm:text-sm text-[#2E3833] leading-relaxed">
@@ -325,15 +333,13 @@ export function ContactForm({
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3.5">
                       <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#14532D] shrink-0" />
-                      <span>Đúng gu mới thanh toán</span>
+                      <span>Đúng gu mới thanh toán · Chuyển khoản 1 lần không tự trừ tiền</span>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3.5">
                       <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#B7791F] shrink-0" />
                       <span>
                         Zalo / Hotline:{' '}
-                        <strong className="font-mono text-[#141A17]">
-                          {CONTACT_CHANNELS.phoneDisplay}
-                        </strong>
+                        <strong className="font-mono text-[#141A17]">{hotlineDisplay}</strong>
                       </span>
                     </div>
                   </div>
@@ -599,7 +605,7 @@ export function ContactForm({
                           <div>
                             <p className="font-bold">
                               {submittedState.emailStatus === 'sent'
-                                ? `Đã gửi thẳng tới Gmail ${OWNER_DEMO_EMAIL}`
+                                ? `Đã gửi thẳng tới Gmail ${supportEmail}`
                                 : `Đã lưu phiếu an toàn — Sẵn sàng gửi ngay qua Gmail`}
                             </p>
                             <p className="mt-0.5 opacity-95">{submittedState.emailStatusMessage}</p>
@@ -617,7 +623,7 @@ export function ContactForm({
                           className="btn-shine w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F291E] hover:bg-[#163B2B] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
                         >
                           <Mail className="w-4 h-4 text-[#FDE68A] shrink-0" />
-                          <span>Mở Gmail gửi ngay tới {OWNER_DEMO_EMAIL}</span>
+                          <span>Mở Gmail gửi ngay tới {supportEmail}</span>
                           <ExternalLink className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
                         </a>
 

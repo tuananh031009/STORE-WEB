@@ -263,7 +263,7 @@ export function mapProductRowToStoreProduct(
  */
 export async function compressImageToWebP(
   file: File,
-  maxDimension = 1200,
+  maxDimension = 960,
   quality = 0.82,
 ): Promise<Blob> {
   if (!file.type.startsWith('image/')) {

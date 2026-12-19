@@ -1,4 +1,4 @@
-export type TemplateTier = 'free' | 'pro';
+export type TemplateTier = 'free' | 'pro' | 'flagship';
 export type TemplateCategoryGroup = 'personal_edu' | 'retail_wholesale' | 'service_fb';
 export type TemplateLayoutType =
   | 'portfolio'
@@ -307,8 +307,9 @@ export const IMAGES = {
 
 export const TEMPLATE_TIER_TABS: { id: 'all' | TemplateTier; label: string }[] = [
   { id: 'all', label: 'Tất cả (14)' },
-  { id: 'free', label: 'Miễn phí 0đ (12)' },
-  { id: 'pro', label: 'Hạng Pro trở lên (2)' },
+  { id: 'free', label: 'Miễn phí 0đ (3)' },
+  { id: 'pro', label: 'Gói Pro (9)' },
+  { id: 'flagship', label: 'Flagship Pro+ (2)' },
 ];
 
 export const TEMPLATE_GROUP_CHIPS: { id: 'all' | TemplateCategoryGroup; label: string }[] = [
@@ -710,15 +711,15 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   },
 
   // =========================================================================
-  // NHÓM 2: 7 MẪU PRO (tier: 'pro' — 149k/tháng · Mở bán 50k tháng đầu)
+  // NHÓM 2: 9 MẪU GÓI PRO (A1–P5 — 149k/tháng · Mở bán 50k tháng đầu) & 2 MẪU FLAGSHIP (P6, P7)
   // =========================================================================
   {
     id: 'wholesale-fashion',
     code: 'A1',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'retail_wholesale',
     layoutType: 'wholesale',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Kho Sỉ Thời Trang / Xưởng May',
     subtitle: 'Wholesale Fashion',
     categoryId: 'fashion',
@@ -741,7 +742,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.wholesaleLinen,
     showcaseBanner: IMAGES.demoWholesaleBanner,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Ẩn giá sỉ bảo mật — khách nhập mã sỉ mới hiện bảng giá',
       'Tự giảm đơn giá theo bậc số lượng (5 / 20 / 50 cái) + VietQR',
@@ -934,10 +935,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'tech-store',
     code: 'A2',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'retail_wholesale',
     layoutType: 'tech',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Cửa Hàng Điện Tử & Mobile',
     subtitle: 'Tech Store',
     categoryId: 'tech',
@@ -960,7 +961,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.techSmartphone,
     showcaseBanner: IMAGES.demoTechBanner,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Bộ lọc cấu hình & dung lượng rõ ràng, dễ chọn trên mobile',
       'Bảng so sánh thông số kỹ thuật trực quan giữa các dòng máy',
@@ -1163,10 +1164,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'local-brand',
     code: 'B1',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'retail_wholesale',
     layoutType: 'fashion',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Local Brand / Thời Trang Thiết Kế',
     subtitle: 'Editorial Fashion',
     categoryId: 'fashion',
@@ -1189,7 +1190,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.localBrandTrench,
     showcaseBanner: IMAGES.localBrandTrench,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Lookbook toàn khung chuẩn tạp chí, tôn phom dáng trang phục',
       'Chọn màu sắc & kích cỡ trực quan, có công cụ gợi ý size chuẩn',
@@ -1350,10 +1351,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'cosmetics',
     code: 'B2',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'retail_wholesale',
     layoutType: 'cosmetics',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Mỹ Phẩm & Chăm Sóc Da',
     subtitle: 'Clean Beauty & Skincare',
     categoryId: 'cosmetics',
@@ -1376,7 +1377,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.cosmeticSerum,
     showcaseBanner: IMAGES.demoCosmeticsBanner,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Gợi ý mua theo Combo tiết kiệm ngay trong trang chi tiết',
       'Lọc sản phẩm & đánh giá theo tình trạng da thực tế',
@@ -1562,10 +1563,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'teacher-pro',
     code: 'P1',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'personal_edu',
     layoutType: 'teacher_pro',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Thầy Cô & Khóa Học Chuyên Nghiệp',
     subtitle: 'Online Course & Tuition VietQR',
     categoryId: 'personal_edu',
@@ -1588,7 +1589,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p1TeacherMathPro,
     showcaseBanner: IMAGES.p1TeacherMathPro,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Danh mục khóa học video & bộ tài liệu PDF niêm yết học phí minh bạch',
       'Xem chi tiết lộ trình từng buổi học trước khi bấm đăng ký',
@@ -1698,10 +1699,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'spa-booking',
     code: 'P2',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'service_fb',
     layoutType: 'booking',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Đặt Lịch Dịch Vụ (Spa / Salon / Nail)',
     subtitle: 'Service Booking & Slot Scheduler',
     categoryId: 'service_fb',
@@ -1724,7 +1725,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p2SpaAnYen,
     showcaseBanner: IMAGES.p2SpaAnYen,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Bảng giá dịch vụ chia nhóm rõ ràng: Chăm sóc da, Gội đầu, Nail',
       'Khách tự chọn nhiều dịch vụ, chọn Ngày + Khung giờ trống thực tế',
@@ -1812,10 +1813,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'food-order',
     code: 'P3',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'service_fb',
     layoutType: 'food_order',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Đồ Ăn / Thực Phẩm Sạch Chốt Đơn',
     subtitle: 'F&B Online Ordering (0% Phí Sàn)',
     categoryId: 'service_fb',
@@ -1838,7 +1839,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p3FoodHealthy,
     showcaseBanner: IMAGES.p3FoodHealthy,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Menu chia tab rõ ràng: Món chính, Combo tiết kiệm, Đồ uống healthy',
       'Cho phép khách chọn Size, thêm Topping & ghi chú khẩu vị từng món',
@@ -1998,10 +1999,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'product-launch',
     code: 'P4',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'retail_wholesale',
     layoutType: 'product_launch',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Giới Thiệu Sản Phẩm Flagship (Aura Pure S1)',
     subtitle:
       'Landing Page ra mắt sản phẩm cao cấp tông trắng sáng Bắc Âu, bố cục hình ảnh 2 bên luân phiên & hiệu ứng trượt mượt khi cuộn.',
@@ -2025,7 +2026,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p4ProductHero,
     showcaseBanner: IMAGES.p4ProductHero,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Bố cục 2 bên luân phiên (Trái–Phải) & hiệu ứng animation trượt mượt khi cuộn xuống',
       'Chọn màu hoàn thiện trực tiếp, khám phá lõi lọc 3 lớp & giả lập 3 chế độ gió sống động',
@@ -2048,10 +2049,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'app-showcase',
     code: 'P5',
-    tier: 'free',
+    tier: 'pro',
     categoryGroup: 'service_fb',
     layoutType: 'app_showcase',
-    badgePrice: 'Miễn phí 0đ',
+    badgePrice: 'Gói Pro',
     name: 'Giới Thiệu Ứng Dụng Hiện Đại (FinFlow App)',
     subtitle:
       'Trang giới thiệu Mobile App sáng rực rỡ chuẩn Fintech, bố cục 2 bên kết hợp iPhone tương tác trực tiếp & thanh trượt tính tiết kiệm.',
@@ -2075,7 +2076,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p5AppLifestyle,
     showcaseBanner: IMAGES.p5AppLifestyle,
-    rentalPriceLabel: 'Miễn phí 0đ',
+    rentalPriceLabel: 'Gói Pro · 149k/tháng',
     features: [
       'Giao diện tươi sáng hiện đại, hiệu ứng scroll-reveal trượt 2 bên mượt mà từng phân khu',
       'Bấm thử ngay màn hình iPhone 3 tab, biểu đồ chi tiêu theo tháng & thanh trượt tính tiết kiệm',
@@ -2098,10 +2099,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'flagship-luxury',
     code: 'P6',
-    tier: 'pro',
+    tier: 'flagship',
     categoryGroup: 'retail_wholesale',
     layoutType: 'flagship_luxury',
-    badgePrice: 'Hạng Pro trở lên',
+    badgePrice: 'Flagship Pro+',
     name: 'Flagship E-Commerce Thương Hiệu Lớn (KOVA WEAR)',
     subtitle:
       'Website bán hàng chuẩn thương hiệu quốc tế phong cách Editorial Luxury (Zara / COS / Aesop), đầy đủ Mega Menu, hover đổi ảnh, giỏ trượt, VietQR & tra cứu đơn.',
@@ -2125,7 +2126,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p6KovaHero,
     showcaseBanner: IMAGES.p6KovaHero,
-    rentalPriceLabel: 'Hạng Pro / SVIP / SSVIP',
+    rentalPriceLabel: 'Flagship Pro+',
     features: [
       'Phong cách Editorial Luxury tối giản chuẩn quốc tế, Mega Menu, Live Search & hover đổi góc ảnh + Thêm nhanh size',
       'Đầy đủ Trang danh mục lọc đa tiêu chí, PDP zoom mượt + Bảng size + Accordion + Cross-sell & Sticky Mobile Bar',
@@ -2148,10 +2149,10 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
   {
     id: 'brand-showcase',
     code: 'P7',
-    tier: 'pro',
+    tier: 'flagship',
     categoryGroup: 'service_fb',
     layoutType: 'brand_showcase',
-    badgePrice: 'Hạng Pro trở lên',
+    badgePrice: 'Flagship Pro+',
     name: 'Brand Showcase & Lookbook Cao Cấp (VERA LIVING)',
     subtitle:
       'Website trưng bày sản phẩm & xây dựng uy tín thương hiệu chuẩn phòng triển lãm quốc tế (Aesop / Rolex / Poliform) — Không giỏ hàng, tối ưu đặt lịch Showroom & nhận báo giá.',
@@ -2175,7 +2176,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     },
     heroImage: IMAGES.p7VeraHero,
     showcaseBanner: IMAGES.p7VeraHero,
-    rentalPriceLabel: 'Hạng Pro / SVIP / SSVIP',
+    rentalPriceLabel: 'Flagship Pro+',
     features: [
       'Chuẩn Gallery / Lookbook hạng sang: Hero toàn màn hình, Triết lý thương hiệu, Tab Chất liệu thủ công & Lightbox Dự án thực tế',
       'Danh mục 9 sản phẩm lọc theo Bộ sưu tập / Dòng / Chất liệu, trang Chi tiết đổi Swatch vật liệu, Bảng thông số & Tải Brochure PDF',
