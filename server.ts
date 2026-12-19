@@ -3,7 +3,11 @@ import express, { type Request, type Response } from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { handleChatRequest, handleParseProductsRequest } from './api/_aiCore';
+import {
+  getAiHealthSummary,
+  handleChatRequest,
+  handleParseProductsRequest,
+} from './api/_aiCore.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +19,10 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
+
+  app.get('/api/chat', (_req: Request, res: Response) => {
+    res.json(getAiHealthSummary());
+  });
 
   app.post('/api/chat', async (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';

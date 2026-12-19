@@ -1,17 +1,6 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleParseProductsRequest } from '../_aiCore';
+import { handleParseProductsRequest } from '../_aiCore.mjs';
 
-type VercelLikeReq = IncomingMessage & {
-  body?: unknown;
-  headers: Record<string, string | string[] | undefined>;
-};
-
-type VercelLikeRes = ServerResponse & {
-  status?: (code: number) => VercelLikeRes;
-  json?: (payload: unknown) => void;
-};
-
-async function readRequestBody(req: VercelLikeReq): Promise<unknown> {
+async function readRequestBody(req) {
   if (req.body !== undefined) {
     if (typeof req.body === 'string') {
       try {
@@ -23,7 +12,7 @@ async function readRequestBody(req: VercelLikeReq): Promise<unknown> {
     return req.body;
   }
 
-  const chunks: Buffer[] = [];
+  const chunks = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
   }
@@ -36,8 +25,8 @@ async function readRequestBody(req: VercelLikeReq): Promise<unknown> {
   }
 }
 
-function getClientIp(req: VercelLikeReq): string {
-  const fwd = req.headers['x-forwarded-for'];
+function getClientIp(req) {
+  const fwd = req.headers?.['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd.trim()) {
     return fwd.split(',')[0]?.trim() || 'unknown';
   }
@@ -47,7 +36,8 @@ function getClientIp(req: VercelLikeReq): string {
   return req.socket?.remoteAddress || 'unknown';
 }
 
-function sendJson(res: VercelLikeRes, status: number, payload: unknown) {
+function sendJson(res, status, payload) {
+  res.setHeader('Cache-Control', 'no-store');
   if (typeof res.status === 'function') {
     const nextRes = res.status(status);
     if (typeof nextRes.json === 'function') {
@@ -60,14 +50,27 @@ function sendJson(res: VercelLikeRes, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
-export default async function handler(req: VercelLikeReq, res: VercelLikeRes) {
-  if (req.method !== 'POST') {
-    sendJson(res, 405, { error: 'Method not allowed' });
-    return;
-  }
+export default async function handler(req, res) {
+  try {
+    if (req.method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
 
-  const body = await readRequestBody(req);
-  const clientIp = getClientIp(req);
-  const result = await handleParseProductsRequest(body, clientIp);
-  sendJson(res, result.status, result.body);
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'Method not allowed' });
+      return;
+    }
+
+    const body = await readRequestBody(req);
+    const clientIp = getClientIp(req);
+    const result = await handleParseProductsRequest(body, clientIp);
+    sendJson(res, result.status, result.body);
+  } catch (err) {
+    console.error('[api/ai/parse-products] unhandled error:', err);
+    sendJson(res, 500, {
+      error: 'Không thể phân tích bảng giá bằng AI lúc này. Bạn vui lòng thử lại nhé!',
+    });
+  }
 }

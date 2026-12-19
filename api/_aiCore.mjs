@@ -1,15 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-export type AllowedContext =
-  | 'home'
-  | 'templates'
-  | 'brand_showcase'
-  | 'chatbot'
-  | 'pricing'
-  | 'profile'
-  | 'admin';
-
-const ALLOWED_CONTEXTS = new Set<AllowedContext>([
+const ALLOWED_CONTEXTS = new Set([
   'home',
   'templates',
   'brand_showcase',
@@ -19,26 +10,7 @@ const ALLOWED_CONTEXTS = new Set<AllowedContext>([
   'admin',
 ]);
 
-export interface ClientChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-export interface ParsedBulkProduct {
-  name: string;
-  price: number;
-  originalPrice: number | null;
-  category: string;
-  variants: string[];
-  description: string;
-}
-
-export interface ApiHandlerResult {
-  status: number;
-  body: Record<string, unknown>;
-}
-
-const CONTEXT_DESCRIPTIONS: Record<AllowedContext, string> = {
+const CONTEXT_DESCRIPTIONS = {
   home: 'Khách đang ở Trang chủ Web Store.',
   templates: 'Khách đang xem Kho 14 mẫu web chạy thử tương tác.',
   brand_showcase: 'Khách đang xem Web Thương hiệu cao cấp (P6 KOVA WEAR & P7 VERA LIVING).',
@@ -48,7 +20,6 @@ const CONTEXT_DESCRIPTIONS: Record<AllowedContext, string> = {
   admin: 'Người dùng đang ở Trang Quản Trị Admin.',
 };
 
-// Concise, dense knowledge prompt for lowest TTFT latency while keeping 100% accuracy & natural tone
 const WEB_STORE_SYSTEM_PROMPT = `Bạn là Robi — bé robot AI vui vẻ, dí dỏm, lanh lợi của Web Store.
 
 PHONG CÁCH GIAO TIẾP (BẮT BUỘC):
@@ -74,42 +45,34 @@ KIẾN THỨC CHUẨN WEB STORE:
 4. Cam kết: Chuyển khoản 1 lần VietQR / Zalo 0343 758 848, không tự trừ tiền ngầm, lỗi Web Store hoàn tiền 100% trong 7 ngày.`;
 
 const RATE_LIMIT_ERROR_MSG = 'Bạn gửi hơi dồn dập xíu á 😅 Đợi vài giây rồi nhắn tiếp giúp Robi nha!';
-const memoryRateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-const cleanupInterval = setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of memoryRateBuckets.entries()) {
-    if (now > entry.resetAt) {
-      memoryRateBuckets.delete(key);
-    }
-  }
-  for (const [slotKey, until] of providerCooldowns.entries()) {
-    if (now > until) {
-      providerCooldowns.delete(slotKey);
-    }
-  }
-}, 60_000);
-cleanupInterval.unref?.();
-
-// =========================================================================
-// MULTI-KEY POOL + ROUND-ROBIN + AUTOMATIC 429/503 COOLDOWN CIRCUIT BREAKER
-// Supports BOTH 1 API key AND multiple API keys seamlessly:
-//   - Comma/newline list: GEMINI_API_KEYS="key1,key2,key3" / GROQ_API_KEYS="gsk1,gsk2"
-//   - Or numbered vars:   GEMINI_API_KEY, GEMINI_API_KEY_1..10 / GROQ_API_KEY, GROQ_API_KEY_1..10
-// =========================================================================
-const providerCooldowns = new Map<string, number>();
-const geminiClientPool = new Map<string, GoogleGenAI>();
+const memoryRateBuckets = new Map();
+const providerCooldowns = new Map();
+const geminiClientPool = new Map();
 let groqCursor = 0;
 let geminiCursor = 0;
 
-function collectApiKeys(prefix: 'GEMINI' | 'GROQ'): string[] {
-  const found: string[] = [];
-  const addRaw = (raw: string | undefined) => {
-    if (!raw) return;
+function pruneExpiredMaps() {
+  const now = Date.now();
+  if (memoryRateBuckets.size > 200) {
+    for (const [key, entry] of memoryRateBuckets.entries()) {
+      if (now > entry.resetAt) memoryRateBuckets.delete(key);
+    }
+  }
+  if (providerCooldowns.size > 50) {
+    for (const [slotKey, until] of providerCooldowns.entries()) {
+      if (now > until) providerCooldowns.delete(slotKey);
+    }
+  }
+}
+
+function collectApiKeys(prefix) {
+  const found = [];
+  const addRaw = (raw) => {
+    if (!raw || typeof raw !== 'string') return;
     const parts = raw
       .split(/[\s,;]+/)
       .map((s) => s.trim().replace(/^["']|["']$/g, ''))
-      .filter((s) => s.length >= 12 && !s.startsWith('MY_'));
+      .filter((s) => s.length >= 12 && !s.startsWith('MY_') && !/placeholder|your_|example/i.test(s));
     for (const key of parts) {
       if (!found.includes(key)) found.push(key);
     }
@@ -123,7 +86,16 @@ function collectApiKeys(prefix: 'GEMINI' | 'GROQ'): string[] {
   return found;
 }
 
-function getGeminiClientForKey(apiKey: string): GoogleGenAI {
+export function getAiHealthSummary() {
+  return {
+    ok: true,
+    runtime: 'node-esm-mjs',
+    groqKeys: collectApiKeys('GROQ').length,
+    geminiKeys: collectApiKeys('GEMINI').length,
+  };
+}
+
+function getGeminiClientForKey(apiKey) {
   const cached = geminiClientPool.get(apiKey);
   if (cached) return cached;
   const client = new GoogleGenAI({
@@ -134,11 +106,11 @@ function getGeminiClientForKey(apiKey: string): GoogleGenAI {
   return client;
 }
 
-function slotId(provider: string, keyIdx: number, model: string): string {
+function slotId(provider, keyIdx, model) {
   return `${provider}:${keyIdx}:${model}`;
 }
 
-function isCoolingDown(id: string): boolean {
+function isCoolingDown(id) {
   const until = providerCooldowns.get(id);
   if (!until) return false;
   if (Date.now() > until) {
@@ -148,44 +120,40 @@ function isCoolingDown(id: string): boolean {
   return true;
 }
 
-function markCooldown(id: string, durationMs: number): void {
+function markCooldown(id, durationMs) {
   providerCooldowns.set(id, Date.now() + durationMs);
 }
 
-function rotatedIndices(length: number, startCursor: number): number[] {
-  const result: number[] = [];
+function rotatedIndices(length, startCursor) {
+  const result = [];
   for (let i = 0; i < length; i++) {
     result.push((startCursor + i) % length);
   }
   return result;
 }
 
-function extractHttpStatus(err: unknown): number {
+function extractHttpStatus(err) {
   if (typeof err === 'object' && err !== null) {
-    const rec = err as { status?: unknown; code?: unknown; message?: unknown };
-    if (typeof rec.status === 'number') return rec.status;
-    if (typeof rec.code === 'number') return rec.code;
-    if (typeof rec.message === 'string') {
-      if (rec.message.includes('429') || rec.message.includes('RESOURCE_EXHAUSTED')) return 429;
-      if (rec.message.includes('503') || rec.message.includes('UNAVAILABLE')) return 503;
-      if (rec.message.includes('401') || rec.message.includes('API_KEY_INVALID')) return 401;
-      if (rec.message.includes('403') || rec.message.includes('PERMISSION_DENIED')) return 403;
+    if (typeof err.status === 'number') return err.status;
+    if (typeof err.code === 'number') return err.code;
+    if (typeof err.message === 'string') {
+      if (err.message.includes('429') || err.message.includes('RESOURCE_EXHAUSTED')) return 429;
+      if (err.message.includes('503') || err.message.includes('UNAVAILABLE')) return 503;
+      if (err.message.includes('401') || err.message.includes('API_KEY_INVALID')) return 401;
+      if (err.message.includes('403') || err.message.includes('PERMISSION_DENIED')) return 403;
+      if (err.message.includes('404') || err.message.includes('NOT_FOUND')) return 404;
     }
   }
   return 502;
 }
 
-async function checkUpstashRateLimit(
-  bucketKey: string,
-  maxRequests: number,
-  windowSeconds: number,
-): Promise<boolean | null> {
+async function checkUpstashRateLimit(bucketKey, maxRequests, windowSeconds) {
   const url = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
   const token = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
   if (!url || !token) return null;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2_000);
+  const timeout = setTimeout(() => controller.abort(), 2000);
   try {
     const res = await fetch(`${url}/pipeline`, {
       method: 'POST',
@@ -201,7 +169,7 @@ async function checkUpstashRateLimit(
     });
 
     if (!res.ok) return null;
-    const payload = (await res.json()) as Array<{ result?: number }>;
+    const payload = await res.json();
     const count = Number(payload?.[0]?.result);
     if (!Number.isFinite(count)) return null;
     return count <= maxRequests;
@@ -212,11 +180,7 @@ async function checkUpstashRateLimit(
   }
 }
 
-async function checkSupabaseRpcRateLimit(
-  bucketKey: string,
-  maxRequests: number,
-  windowSeconds: number,
-): Promise<boolean | null> {
+async function checkSupabaseRpcRateLimit(bucketKey, maxRequests, windowSeconds) {
   if (process.env.USE_SUPABASE_RATE_LIMIT !== 'true') return null;
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
     .trim()
@@ -229,7 +193,7 @@ async function checkSupabaseRpcRateLimit(
   if (!supabaseUrl || !supabaseKey) return null;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2_000);
+  const timeout = setTimeout(() => controller.abort(), 2000);
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/rpc/check_rate_limit`, {
       method: 'POST',
@@ -247,7 +211,7 @@ async function checkSupabaseRpcRateLimit(
     });
 
     if (!res.ok) return null;
-    const result = (await res.json()) as unknown;
+    const result = await res.json();
     if (typeof result === 'boolean') return result;
     if (Array.isArray(result) && typeof result[0]?.allowed === 'boolean') {
       return result[0].allowed;
@@ -260,11 +224,8 @@ async function checkSupabaseRpcRateLimit(
   }
 }
 
-function checkInMemoryRateLimit(
-  bucketKey: string,
-  maxRequests: number,
-  windowSeconds: number,
-): boolean {
+function checkInMemoryRateLimit(bucketKey, maxRequests, windowSeconds) {
+  pruneExpiredMaps();
   const now = Date.now();
   const existing = memoryRateBuckets.get(bucketKey);
   if (!existing || now > existing.resetAt) {
@@ -278,13 +239,8 @@ function checkInMemoryRateLimit(
   return true;
 }
 
-export async function checkRateLimit(
-  scope: string,
-  ip: string,
-  maxRequests: number,
-  windowSeconds = 60,
-): Promise<boolean> {
-  const cleanIp = ip.replace(/[^a-zA-Z0-9:._-]/g, '').slice(0, 64) || 'unknown';
+export async function checkRateLimit(scope, ip, maxRequests, windowSeconds = 60) {
+  const cleanIp = String(ip || 'unknown').replace(/[^a-zA-Z0-9:._-]/g, '').slice(0, 64) || 'unknown';
   const bucketKey = `ws:rl:${scope}:${cleanIp}`;
 
   const upstashResult = await checkUpstashRateLimit(bucketKey, maxRequests, windowSeconds);
@@ -296,7 +252,7 @@ export async function checkRateLimit(
   return checkInMemoryRateLimit(bucketKey, maxRequests, windowSeconds);
 }
 
-function buildGeminiMultiTurnPrompt(messages: ClientChatMessage[]): string {
+function buildGeminiMultiTurnPrompt(messages) {
   if (messages.length === 1) {
     return messages[0].content;
   }
@@ -315,17 +271,12 @@ function buildGeminiMultiTurnPrompt(messages: ClientChatMessage[]): string {
   ].join('\n');
 }
 
-const GROQ_CHAT_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] as const;
-const GEMINI_CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium'] as const;
+const GROQ_CHAT_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const GEMINI_CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium'];
 
-async function callSingleGroq(
-  apiKey: string,
-  model: string,
-  systemMessage: string,
-  messages: ClientChatMessage[],
-): Promise<{ text: string | null; status: number }> {
+async function callSingleGroq(apiKey, model, systemMessage, messages) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7_500);
+  const timeout = setTimeout(() => controller.abort(), 7500);
   try {
     const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -348,10 +299,8 @@ async function callSingleGroq(
       return { text: null, status: groqRes.status };
     }
 
-    const data = (await groqRes.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const text = data.choices?.[0]?.message?.content?.trim() || null;
+    const data = await groqRes.json();
+    const text = data?.choices?.[0]?.message?.content?.trim() || null;
     return { text, status: text ? 200 : 502 };
   } catch {
     return { text: null, status: 504 };
@@ -360,11 +309,7 @@ async function callSingleGroq(
   }
 }
 
-async function generateWithGroqPool(
-  groqKeys: string[],
-  systemMessage: string,
-  messages: ClientChatMessage[],
-): Promise<{ reply: string; model: string } | { lastStatus: number }> {
+async function generateWithGroqPool(groqKeys, systemMessage, messages) {
   if (groqKeys.length === 0) return { lastStatus: 0 };
 
   const start = groqCursor % groqKeys.length;
@@ -372,7 +317,6 @@ async function generateWithGroqPool(
   const order = rotatedIndices(groqKeys.length, start);
   let lastStatus = 502;
 
-  // Try fast primary model across all non-cooled keys first, then instant backup model (separate RPM quota!)
   for (const model of GROQ_CHAT_MODELS) {
     for (const keyIdx of order) {
       const id = slotId('groq', keyIdx, model);
@@ -384,11 +328,11 @@ async function generateWithGroqPool(
       }
       lastStatus = res.status;
       if (res.status === 429) {
-        markCooldown(id, 62_000);
+        markCooldown(id, 62000);
       } else if (res.status === 401 || res.status === 403) {
-        markCooldown(id, 300_000);
+        markCooldown(id, 300000);
       } else if (res.status >= 500) {
-        markCooldown(id, 15_000);
+        markCooldown(id, 15000);
       }
     }
   }
@@ -396,12 +340,7 @@ async function generateWithGroqPool(
   return { lastStatus };
 }
 
-async function callSingleGemini(
-  apiKey: string,
-  model: string,
-  systemMessage: string,
-  prompt: string,
-): Promise<{ text: string | null; status: number }> {
+async function callSingleGemini(apiKey, model, systemMessage, prompt) {
   const client = getGeminiClientForKey(apiKey);
   try {
     const interaction = await Promise.race([
@@ -415,23 +354,19 @@ async function callSingleGemini(
         },
         store: false,
       }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(Object.assign(new Error('Gemini timeout'), { status: 504 })), 9_500),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(Object.assign(new Error('Gemini timeout'), { status: 504 })), 9500),
       ),
     ]);
 
-    const text = interaction.output_text?.trim() || null;
+    const text = interaction?.output_text?.trim() || null;
     return { text, status: text ? 200 : 502 };
   } catch (err) {
     return { text: null, status: extractHttpStatus(err) };
   }
 }
 
-async function generateWithGeminiPool(
-  geminiKeys: string[],
-  systemMessage: string,
-  messages: ClientChatMessage[],
-): Promise<{ reply: string; model: string } | { lastStatus: number }> {
+async function generateWithGeminiPool(geminiKeys, systemMessage, messages) {
   if (geminiKeys.length === 0) return { lastStatus: 0 };
 
   const prompt = buildGeminiMultiTurnPrompt(messages);
@@ -440,7 +375,6 @@ async function generateWithGeminiPool(
   const order = rotatedIndices(geminiKeys.length, start);
   let lastStatus = 502;
 
-  // Try ultra-fast gemini-3.5-flash-lite first across all available keys, then failover to gemini-helium (separate RPM bucket!)
   for (const model of GEMINI_CHAT_MODELS) {
     for (const keyIdx of order) {
       const id = slotId('gemini', keyIdx, model);
@@ -452,11 +386,11 @@ async function generateWithGeminiPool(
       }
       lastStatus = res.status;
       if (res.status === 429) {
-        markCooldown(id, 62_000);
+        markCooldown(id, 62000);
       } else if (res.status === 401 || res.status === 403) {
-        markCooldown(id, 300_000);
+        markCooldown(id, 300000);
       } else if (res.status >= 500) {
-        markCooldown(id, 15_000);
+        markCooldown(id, 15000);
       }
     }
   }
@@ -464,43 +398,29 @@ async function generateWithGeminiPool(
   return { lastStatus };
 }
 
-export async function handleChatRequest(
-  rawBody: unknown,
-  clientIp: string,
-): Promise<ApiHandlerResult> {
-  // Generous per-IP anti-abuse limit (45 msgs / min) so normal rapid chatting never self-blocks
+export async function handleChatRequest(rawBody, clientIp) {
   const allowed = await checkRateLimit('chat', clientIp, 45, 60);
   if (!allowed) {
     return { status: 429, body: { error: RATE_LIMIT_ERROR_MSG } };
   }
 
-  const body = (typeof rawBody === 'object' && rawBody !== null ? rawBody : {}) as {
-    messages?: unknown;
-    pageContext?: unknown;
-  };
-
+  const body = typeof rawBody === 'object' && rawBody !== null ? rawBody : {};
   const rawContext = typeof body.pageContext === 'string' ? body.pageContext : 'home';
-  const pageContext: AllowedContext = ALLOWED_CONTEXTS.has(rawContext as AllowedContext)
-    ? (rawContext as AllowedContext)
-    : 'home';
+  const pageContext = ALLOWED_CONTEXTS.has(rawContext) ? rawContext : 'home';
 
   if (!Array.isArray(body.messages) || body.messages.length === 0) {
     return { status: 400, body: { error: 'Thiếu nội dung tin nhắn.' } };
   }
 
-  // Keep latest 8 turns (fast TTFT + strong conversation memory), max 500 chars/turn
-  const rawSanitized: ClientChatMessage[] = body.messages
+  const rawSanitized = body.messages
     .slice(-8)
-    .filter(
-      (m): m is { role: unknown; content: unknown } => typeof m === 'object' && m !== null,
-    )
+    .filter((m) => typeof m === 'object' && m !== null)
     .map((m) => ({
-      role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+      role: m.role === 'assistant' ? 'assistant' : 'user',
       content: typeof m.content === 'string' ? m.content.trim().slice(0, 500) : '',
     }))
     .filter((m) => m.content.length > 0);
 
-  // Strip any leading assistant greeting so the conversation always starts with a real user turn
   const firstUserIdx = rawSanitized.findIndex((m) => m.role === 'user');
   const sanitizedMessages = firstUserIdx >= 0 ? rawSanitized.slice(firstUserIdx) : [];
 
@@ -524,7 +444,6 @@ export async function handleChatRequest(
 
   let lastStatus = 502;
 
-  // 1) Groq Pool first (sub-second LPU speed, multi-key + multi-model failover)
   if (groqKeys.length > 0) {
     const groqOutcome = await generateWithGroqPool(groqKeys, systemMessage, sanitizedMessages);
     if ('reply' in groqOutcome) {
@@ -536,7 +455,6 @@ export async function handleChatRequest(
     if (groqOutcome.lastStatus) lastStatus = groqOutcome.lastStatus;
   }
 
-  // 2) Gemini Pool next (ultra-fast gemini-3.5-flash-lite -> gemini-helium, multi-key round-robin)
   if (geminiKeys.length > 0) {
     const geminiOutcome = await generateWithGeminiPool(
       geminiKeys,
@@ -558,15 +476,15 @@ export async function handleChatRequest(
     body: {
       error:
         safeStatus === 429
-          ? 'Tất cả API key AI hiện tại đều vừa chạm giới hạn lượt/phút á 😅 Bạn đợi khoảng 15–30 giây rồi nhắn lại (hoặc gắn thêm key dự phòng ở GEMINI_API_KEYS / GROQ_API_KEYS trên Vercel) nha!'
+          ? 'Tất cả API key AI hiện tại đều vừa chạm giới hạn lượt/phút á 😅 Bạn đợi khoảng 15–30 giây rồi nhắn lại (hoặc gắn thêm key dự phòng ở GROQ_API_KEYS / GEMINI_API_KEYS trên Vercel) nha!'
           : safeStatus === 401 || safeStatus === 403
-            ? 'API key AI trên máy chủ đang không hợp lệ hoặc bị khóa. Bạn kiểm tra lại GEMINI_API_KEY / GROQ_API_KEY giúp Robi nha!'
+            ? 'API key AI trên máy chủ đang không hợp lệ hoặc bị khóa. Bạn kiểm tra lại GROQ_API_KEY / GEMINI_API_KEY giúp Robi nha!'
             : 'Kết nối AI vừa bị gián đoạn xíu, bạn bấm gửi lại giúp Robi nhé!',
     },
   };
 }
 
-function normalizeVietnamesePrice(value: unknown): number {
+function normalizeVietnamesePrice(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
     const rounded = Math.round(value);
     if (rounded > 0 && rounded < 1000) return rounded * 1000;
@@ -595,42 +513,41 @@ function normalizeVietnamesePrice(value: unknown): number {
   return parsed < 1000 ? parsed * 1000 : Math.round(parsed);
 }
 
-function sanitizeParsedProducts(raw: unknown): ParsedBulkProduct[] {
+function sanitizeParsedProducts(raw) {
   const list = Array.isArray(raw)
     ? raw
-    : typeof raw === 'object' && raw !== null && Array.isArray((raw as { products?: unknown }).products)
-      ? (raw as { products: unknown[] }).products
+    : typeof raw === 'object' && raw !== null && Array.isArray(raw.products)
+      ? raw.products
       : [];
 
   return list
     .slice(0, 50)
-    .map((entry): ParsedBulkProduct | null => {
+    .map((entry) => {
       if (typeof entry !== 'object' || entry === null) return null;
-      const item = entry as Record<string, unknown>;
-      const name = typeof item.name === 'string' ? item.name.trim().slice(0, 160) : '';
-      const price = normalizeVietnamesePrice(item.price);
+      const name = typeof entry.name === 'string' ? entry.name.trim().slice(0, 160) : '';
+      const price = normalizeVietnamesePrice(entry.price);
       if (!name || price <= 0) return null;
 
       const rawOriginal =
-        item.originalPrice !== null && item.originalPrice !== undefined
-          ? normalizeVietnamesePrice(item.originalPrice)
+        entry.originalPrice !== null && entry.originalPrice !== undefined
+          ? normalizeVietnamesePrice(entry.originalPrice)
           : 0;
       const originalPrice = rawOriginal > price ? rawOriginal : null;
 
       const category =
-        typeof item.category === 'string' && item.category.trim()
-          ? item.category.trim().slice(0, 60)
+        typeof entry.category === 'string' && entry.category.trim()
+          ? entry.category.trim().slice(0, 60)
           : 'Sản phẩm mới';
 
-      const variants = Array.isArray(item.variants)
-        ? item.variants
-            .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+      const variants = Array.isArray(entry.variants)
+        ? entry.variants
+            .filter((v) => typeof v === 'string' && v.trim().length > 0)
             .map((v) => v.trim().slice(0, 40))
             .slice(0, 12)
         : [];
 
       const description =
-        typeof item.description === 'string' ? item.description.trim().slice(0, 400) : '';
+        typeof entry.description === 'string' ? entry.description.trim().slice(0, 400) : '';
 
       return {
         name,
@@ -641,21 +558,16 @@ function sanitizeParsedProducts(raw: unknown): ParsedBulkProduct[] {
         description,
       };
     })
-    .filter((item): item is ParsedBulkProduct => item !== null);
+    .filter((item) => item !== null);
 }
 
-export async function handleParseProductsRequest(
-  rawBody: unknown,
-  clientIp: string,
-): Promise<ApiHandlerResult> {
+export async function handleParseProductsRequest(rawBody, clientIp) {
   const allowed = await checkRateLimit('parse_products', clientIp, 15, 60);
   if (!allowed) {
     return { status: 429, body: { error: RATE_LIMIT_ERROR_MSG } };
   }
 
-  const body = (typeof rawBody === 'object' && rawBody !== null ? rawBody : {}) as {
-    rawText?: unknown;
-  };
+  const body = typeof rawBody === 'object' && rawBody !== null ? rawBody : {};
   const rawText = typeof body.rawText === 'string' ? body.rawText.trim() : '';
 
   if (!rawText) {
@@ -687,7 +599,7 @@ export async function handleParseProductsRequest(
   const order = rotatedIndices(geminiKeys.length, start);
   let lastStatus = 502;
 
-  for (const model of ['gemini-3.5-flash-lite', 'gemini-helium'] as const) {
+  for (const model of ['gemini-3.5-flash-lite', 'gemini-helium']) {
     for (const keyIdx of order) {
       const id = slotId('gemini-parse', keyIdx, model);
       if (isCoolingDown(id)) continue;
@@ -747,14 +659,14 @@ export async function handleParseProductsRequest(
           store: false,
         });
 
-        const rawOutput = interaction.output_text?.trim() || '';
+        const rawOutput = interaction?.output_text?.trim() || '';
         if (!rawOutput) {
           lastStatus = 502;
           continue;
         }
 
         const cleanedJson = rawOutput.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
-        const parsed = JSON.parse(cleanedJson) as unknown;
+        const parsed = JSON.parse(cleanedJson);
         const products = sanitizeParsedProducts(parsed);
 
         if (products.length === 0) {
@@ -771,9 +683,9 @@ export async function handleParseProductsRequest(
       } catch (err) {
         lastStatus = extractHttpStatus(err);
         if (lastStatus === 429) {
-          markCooldown(id, 62_000);
+          markCooldown(id, 62000);
         } else if (lastStatus === 401 || lastStatus === 403) {
-          markCooldown(id, 300_000);
+          markCooldown(id, 300000);
         }
       }
     }
